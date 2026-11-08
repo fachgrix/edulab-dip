@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>EduLab Bimbingan Belajar — Dashboard Penerimaan</title>
+
+  <!-- Supabase client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Chart.js: direct dist path avoids the broken package-root source map URL. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <!-- jsPDF -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <!-- REGISTER PAGE -->
+  <section id="registerPage" class="auth-page">
+    <div class="auth-brand">Edu<span>Lab</span> <small>Bimbel</small></div>
+
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <h1>Selamat Datang di EduLab</h1>
+        <p>Buat akun untuk mengakses dashboard penerimaan bimbingan belajar EduLab.</p>
+
+        <form id="registerForm">
+          <label for="registerName">Nama Lengkap</label>
+          <input type="text" id="registerName" placeholder="Nama Anda" required />
+
+          <label for="registerEmail">Email</label>
+          <input type="email" id="registerEmail" placeholder="nama@email.com" required />
+
+          <label for="registerPassword">Password</label>
+          <input type="password" id="registerPassword" placeholder="********" required />
+
+          <label for="confirmPassword">Konfirmasi Password</label>
+          <input type="password" id="confirmPassword" placeholder="********" required />
+
+          <button type="submit" class="auth-button">Buat Akun</button>
+        </form>
+
+        <p class="auth-link">
+          Sudah punya akun?
+          <button id="goToLogin" type="button">Masuk</button>
+        </p>
+      </div>
+    </div>
+
+    <div class="auth-footer">&copy; 2025 EduLab Bimbingan Belajar</div>
+  </section>
+
+  <!-- LOGIN PAGE -->
+  <section id="loginPage" class="auth-page hidden">
+    <div class="auth-brand">Edu<span>Lab</span> <small>Bimbel</small></div>
+
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-icon">EL</div>
+
+        <h1>Selamat Datang Kembali</h1>
+        <p>Masuk untuk melanjutkan ke dashboard penerimaan bimbel EduLab.</p>
+
+        <form id="loginForm">
+          <label for="loginEmail">Alamat Email</label>
+          <input type="email" id="loginEmail" placeholder="admin@edulab.id" required />
+
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="********" required />
+
+          <button type="submit" class="auth-button">Masuk &rarr;</button>
+        </form>
+
+        <p class="auth-link">
+          Belum punya akun?
+          <button id="goToRegister" type="button">Buat akun</button>
+        </p>
+      </div>
+    </div>
+
+    <div class="auth-footer">&copy; 2025 EduLab Bimbingan Belajar</div>
+  </section>
+
+  <!-- DASHBOARD PAGE -->
+  <section id="dashboardPage" class="dashboard-page hidden">
+    <aside class="sidebar">
+      <div class="sidebar-main">
+        <div class="brand">
+          <div class="logo">EL</div>
+          <div>
+            <h2>EduLab</h2>
+            <p>Dashboard Penerimaan</p>
+          </div>
+        </div>
+
+        <nav class="menu">
+          <button type="button" class="menu-item active" data-page="overview">Ringkasan</button>
+          <button type="button" class="menu-item" data-page="channel">Analisis Channel</button>
+          <button type="button" class="menu-item" data-page="funnel">Funnel Penerimaan</button>
+          <button type="button" class="menu-item" data-page="table">Tabel Data</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" id="logoutButton">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="dashboard-header">
+        <div class="filter-group">
+          <select id="channelFilter">
+            <option value="all">Semua Channel</option>
+            <option value="Google Ads">Google Ads</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Twitter/X">Twitter/X</option>
+            <option value="Website">Website</option>
+          </select>
+
+          <select id="dateFilter">
+            <option value="7">7 Hari Terakhir</option>
+            <option value="month">Bulan Ini</option>
+            <option value="year">Tahun Ini</option>
+          </select>
+        </div>
+
+        <div class="header-actions">
+          <div class="avatar" title="Profile">
+            <svg class="avatar-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 21a8 8 0 0 0-16 0" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      <section id="app">
+        <!-- Isi dashboard akan dirender dari js/main.js -->
+      </section>
+    </main>
+  </section>
+
+  <!-- JavaScript -->
+  <script src="js/data_funnel.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
