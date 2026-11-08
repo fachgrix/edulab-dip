@@ -200,8 +200,8 @@ loginForm.addEventListener("submit", async function (event) {
     showDashboardPage();
   } catch (error) {
     console.error("Gagal login Supabase:", error);
-    alert("Email atau password salah, atau akun belum diverifikasi.");
-  } finally {
+    alert("Login gagal: " + error.message);
+  }finally {
     setButtonLoading(submitButton, false);
   }
 });
