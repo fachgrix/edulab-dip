@@ -1,33 +1,178 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <link rel="icon" type="image/png" href="favicon.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <title>EduLab Bimbingan Belajar — Dashboard Penerimaan</title>
 
-  <!-- Supabase client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- Chart.js: direct dist path avoids the broken package-root source map URL. -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
-
-  <!-- jsPDF -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 
-  <!-- CSS -->
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/landing.css" />
 </head>
 
 <body>
+  <!-- LANDING PAGE -->
+  <section id="landingPage" class="landing-page" aria-labelledby="landingTitle">
+    <main class="wl-main">
+      <div class="wl-content">
+        <div class="wl-brand" aria-label="EduLab Bimbingan Belajar">
+          <div class="wl-brand-mark" aria-hidden="true">EL</div>
+          <div class="wl-brand-name">
+            EduLab
+            <small>Bimbingan Belajar</small>
+          </div>
+        </div>
+
+        <h1 id="landingTitle" class="wl-headline">
+          Temukan Potensi Terbaikmu Bersama EduLab
+        </h1>
+
+        <p class="wl-desc">
+          Mulai perjalanan belajarmu bersama EduLab. Temukan program bimbingan
+          belajar yang mendukung perkembangan akademik dan membantu meraih
+          tujuan pendidikanmu.
+        </p>
+
+        <div class="wl-actions">
+          <button
+            class="wl-btn-primary"
+            type="button"
+            onclick="showPage('registerPage')"
+          >
+            Daftar Sekarang
+          </button>
+
+          <button
+            class="wl-btn-secondary"
+            type="button"
+            onclick="showPage('loginPage')"
+          >
+            Masuk
+          </button>
+        </div>
+      </div>
+
+      <div class="wl-visual">
+        <svg
+          class="wl-illustration"
+          viewBox="0 0 480 480"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Ilustrasi siswa sedang belajar"
+        >
+          <defs>
+            <radialGradient id="landingBgGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#6d28d9" stop-opacity="0" />
+            </radialGradient>
+
+            <linearGradient id="landingDesk" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#2e1065" />
+              <stop offset="100%" stop-color="#1e0b4a" />
+            </linearGradient>
+
+            <linearGradient id="landingShirt" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#6d28d9" />
+            </linearGradient>
+          </defs>
+
+          <circle cx="240" cy="240" r="210" fill="url(#landingBgGlow)" />
+          <ellipse
+            cx="240"
+            cy="230"
+            rx="175"
+            ry="60"
+            stroke="#a78bfa"
+            stroke-width="1"
+            stroke-dasharray="6 5"
+            opacity="0.45"
+          />
+
+          <g transform="translate(88 105)">
+            <ellipse cx="22" cy="22" rx="20" ry="8" stroke="#a78bfa" stroke-width="1.5" opacity="0.65" />
+            <ellipse cx="22" cy="22" rx="20" ry="8" stroke="#a78bfa" stroke-width="1.5" opacity="0.45" transform="rotate(60 22 22)" />
+            <ellipse cx="22" cy="22" rx="20" ry="8" stroke="#a78bfa" stroke-width="1.5" opacity="0.45" transform="rotate(-60 22 22)" />
+            <circle cx="22" cy="22" r="3.5" fill="#a78bfa" />
+          </g>
+
+          <g transform="translate(370 145)">
+            <rect width="52" height="34" rx="8" fill="#6d28d9" fill-opacity="0.25" stroke="#a78bfa" stroke-opacity="0.4" />
+            <text x="8" y="22" font-family="monospace" font-size="13" fill="#c4b5fd" font-weight="600">x²+y</text>
+          </g>
+
+          <rect x="80" y="318" width="318" height="18" rx="6" fill="url(#landingDesk)" />
+          <rect x="80" y="336" width="318" height="10" rx="4" fill="#1e0b4a" fill-opacity="0.8" />
+
+          <rect x="96" y="287" width="64" height="32" rx="4" fill="#4c1d95" />
+          <rect x="100" y="263" width="58" height="26" rx="4" fill="#5b21b6" />
+          <rect x="104" y="244" width="52" height="21" rx="4" fill="#6d28d9" />
+
+          <rect x="210" y="230" width="60" height="88" rx="8" fill="#2d0a5a" fill-opacity="0.6" />
+          <rect x="204" y="254" width="72" height="58" rx="10" fill="url(#landingShirt)" />
+          <rect x="230" y="232" width="20" height="24" rx="6" fill="#c4a882" />
+          <ellipse cx="240" cy="218" rx="32" ry="30" fill="#d4b896" />
+
+          <path
+            d="M208 210c0-24 17-38 32-40 15 2 32 16 32 40-4-10-12-14-32-14s-28 4-32 14Z"
+            fill="#2d1a0a"
+          />
+
+          <ellipse cx="228" cy="218" rx="4" ry="4.5" fill="#1a0a30" />
+          <ellipse cx="252" cy="218" rx="4" ry="4.5" fill="#1a0a30" />
+
+          <path d="M232 228q8 5 16 0" stroke="#8b6a4a" stroke-width="1.8" stroke-linecap="round" />
+
+          <rect x="221" y="212" width="14" height="12" rx="4" stroke="#6d28d9" stroke-width="1.8" />
+          <rect x="245" y="212" width="14" height="12" rx="4" stroke="#6d28d9" stroke-width="1.8" />
+          <path d="M235 218h10M221 218l-13-2M259 218l13-2" stroke="#6d28d9" stroke-width="1.5" stroke-linecap="round" />
+
+          <path
+            d="M204 270q-18 12-24 30-2 10 10 12M276 270q18 12 20 30 2 10-8 12"
+            stroke="url(#landingShirt)"
+            stroke-width="20"
+            stroke-linecap="round"
+          />
+
+          <ellipse cx="192" cy="313" rx="11" ry="8" fill="#c4a882" />
+          <ellipse cx="286" cy="313" rx="11" ry="8" fill="#c4a882" />
+
+          <path d="M174 318c0-28 24-36 54-38v38Z" fill="#ede9fe" fill-opacity="0.9" />
+          <path d="M228 318v-38c30 2 54 10 54 38Z" fill="#c4b5fd" fill-opacity="0.8" />
+          <path d="M228 280v38" stroke="#6d28d9" stroke-opacity="0.4" stroke-width="2" />
+
+          <g transform="translate(334 252)">
+            <rect y="53" width="22" height="14" rx="4" fill="#6d28d9" fill-opacity="0.55" />
+            <path d="M11 53 0 6" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round" />
+            <ellipse cx="-6" cy="0" rx="20" ry="10" fill="#6d28d9" fill-opacity="0.5" />
+          </g>
+        </svg>
+      </div>
+    </main>
+
+    <footer class="wl-footer">
+      &copy; 2026 EduLab Bimbingan Belajar
+    </footer>
+  </section>
+
   <!-- REGISTER PAGE -->
-  <section id="registerPage" class="auth-page">
+  <section id="registerPage" class="auth-page hidden" aria-labelledby="registerTitle">
     <div class="auth-brand">Edu<span>Lab</span> <small>Bimbel</small></div>
 
     <div class="auth-wrapper">
       <div class="auth-card">
-        <h1>Selamat Datang di EduLab</h1>
+        <button class="wl-back-btn" type="button" onclick="showPage('landingPage')">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M10 3 5 8l5 5" />
+          </svg>
+          Kembali ke Beranda
+        </button>
+
+        <h1 id="registerTitle">Selamat Datang di EduLab</h1>
         <p>Buat akun untuk mengakses dashboard penerimaan bimbingan belajar EduLab.</p>
 
         <form id="registerForm">
@@ -57,14 +202,23 @@
   </section>
 
   <!-- LOGIN PAGE -->
-  <section id="loginPage" class="auth-page hidden">
+  <section id="loginPage" class="auth-page hidden" aria-labelledby="loginTitle">
     <div class="auth-brand">Edu<span>Lab</span> <small>Bimbel</small></div>
 
     <div class="auth-wrapper">
       <div class="auth-card">
-        <div class="auth-icon">EL</div>
+        <button class="wl-back-btn" type="button" onclick="showPage('landingPage')">
+          ← Kembali ke Beranda
+        </button>
 
-        <h1>Selamat Datang Kembali</h1>
+        <div class="auth-icon auth-logo">
+          <img
+            src="./ChatGPT Image 12 Nov 2026, 19_09_05.png"
+            alt="Logo EduLab"
+          />
+      </div>
+
+        <h1 id="loginTitle">Selamat Datang Kembali</h1>
         <p>Masuk untuk melanjutkan ke dashboard penerimaan bimbel EduLab.</p>
 
         <form id="loginForm">
@@ -89,11 +243,27 @@
 
   <!-- DASHBOARD PAGE -->
   <section id="dashboardPage" class="dashboard-page hidden">
-    <aside class="sidebar">
+    <button
+        id="mobileNavToggle"
+        class="mobile-nav-toggle"
+        type="button"
+        aria-label="Buka menu navigasi"
+        aria-controls="dashboardSidebar"
+        aria-expanded="false"
+      >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <aside id="dashboardSidebar" class="sidebar">
       <div class="sidebar-main">
         <div class="brand">
-          <div class="logo">EL</div>
-          <div>
+          <div class="logo logo-image">
+              <img
+                src="./ChatGPT Image 12 Nov 2026, 19_09_05.png"
+                alt="Logo EduLab"
+              />
+            </div>        
             <h2>EduLab</h2>
             <p>Dashboard Penerimaan</p>
           </div>
@@ -141,13 +311,67 @@
       </header>
 
       <section id="app">
-        <!-- Isi dashboard akan dirender dari js/main.js -->
+        <!-- Isi dashboard dirender oleh js/main.js -->
       </section>
     </main>
   </section>
 
-  <!-- JavaScript -->
-  <script src="js/data_funnel.js"></script>
-  <script src="js/main.js"></script>
+  <script src="./js/data_funnel.js"></script>
+  <script src="./js/main.js"></script>
+
+  <script>
+  function showPage(pageId) {
+    var pageIds = [
+      "landingPage",
+      "registerPage",
+      "loginPage",
+      "dashboardPage"
+    ];
+
+    if (pageIds.indexOf(pageId) === -1) return;
+
+    pageIds.forEach(function (id) {
+      var page = document.getElementById(id);
+
+      if (page) {
+        page.classList.add("hidden");
+      }
+    });
+
+    var targetPage = document.getElementById(pageId);
+
+    if (targetPage) {
+      targetPage.classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var toggle = document.getElementById("mobileNavToggle");
+    var sidebar = document.getElementById("dashboardSidebar");
+
+    if (!toggle || !sidebar) return;
+
+    function closeMobileNav() {
+      sidebar.classList.remove("is-open");
+      document.body.classList.remove("nav-open");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+
+    toggle.addEventListener("click", function () {
+      var isOpen = sidebar.classList.toggle("is-open");
+
+      document.body.classList.toggle("nav-open", isOpen);
+      toggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    sidebar.querySelectorAll(".menu-item").forEach(function (item) {
+      item.addEventListener("click", function () {
+        if (window.innerWidth <= 768) {
+          closeMobileNav();
+        }
+      });
+    });
+  });
+</script>
 </body>
 </html>

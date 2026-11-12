@@ -728,3 +728,260 @@ canvas {
     transition: none;
   }
 }
+.auth-card .wl-back-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #c7baff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.auth-card .wl-back-btn:hover {
+  color: #ffffff;
+  transform: translateX(-3px);
+}
+
+.auth-card .wl-back-btn:focus-visible {
+  outline: 2px solid #9b5cff;
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+/* Kartu auth menjadi acuan posisi tombol kembali */
+.auth-card {
+  position: relative;
+}
+
+/* Tombol kembali: di pojok kiri atas kartu */
+.auth-card .wl-back-btn {
+  appearance: none;
+  position: absolute;
+  top: 22px;
+  left: 26px;
+  z-index: 2;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: #cbbcff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.auth-card .wl-back-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.auth-card .wl-back-btn:hover {
+  color: #ffffff;
+  transform: translateX(-3px);
+}
+
+.auth-card .wl-back-btn:focus-visible {
+  outline: 2px solid #9b5cff;
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+/* Logo asli EduLab di atas judul login */
+.auth-card .auth-logo {
+  width: 64px;
+  height: 64px;
+  margin: 30px auto 22px;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  border-radius: 17px;
+  box-shadow: 0 3px 24px rgba(74, 116, 255, 0.28);
+}
+
+.auth-card .auth-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Logo asli EduLab di sidebar kiri atas dashboard */
+.sidebar .brand .logo.logo-image {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(63, 95, 255, 0.28);
+}
+
+.sidebar .brand .logo.logo-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Tombol hamburger: hanya untuk layar kecil */
+.mobile-nav-toggle {
+  display: none;
+}
+
+/* Tampilan smartphone */
+@media (max-width: 768px) {
+  .mobile-nav-toggle {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 1002;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    background: rgba(28, 23, 52, 0.9);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    backdrop-filter: blur(14px);
+  }
+
+  .mobile-nav-toggle span {
+    display: block;
+    width: 19px;
+    height: 2px;
+    margin: 0 auto;
+    border-radius: 999px;
+    background: #ffffff;
+  }
+
+  /* Sidebar menjadi drawer yang tersembunyi */
+  .dashboard-page .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1001;
+
+    width: min(86vw, 320px);
+    height: 100dvh;
+    min-height: 100dvh;
+
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+    box-shadow: 18px 0 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .dashboard-page .sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .dashboard-page .main-content {
+    width: 100%;
+    padding: 0 18px 32px;
+  }
+
+  .dashboard-header {
+    padding-right: 70px !important;
+  }
+
+  body.nav-open {
+    overflow: hidden;
+  }
+}
+
+/* Hamburger aktif di desktop dan mobile */
+.mobile-nav-toggle {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1002;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: rgba(28, 23, 52, 0.92);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+}
+
+.mobile-nav-toggle span {
+  display: block;
+  width: 19px;
+  height: 2px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+/* Sidebar menjadi drawer di semua ukuran layar */
+.dashboard-page .sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1001;
+
+  width: min(86vw, 320px);
+  height: 100dvh;
+  min-height: 100dvh;
+
+  transform: translateX(-105%);
+  transition: transform 0.25s ease;
+  box-shadow: 18px 0 40px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard-page .sidebar.is-open {
+  transform: translateX(0);
+}
+
+/* Konten dashboard memakai layar penuh ketika sidebar tertutup */
+.dashboard-page .main-content {
+  width: 100%;
+}
+
+body.nav-open {
+  overflow: hidden;
+}
+
+/* Memberi ruang untuk tombol hamburger */
+.dashboard-header {
+  padding-left: 92px;
+}
+
+/* Khusus layar mobile */
+@media (max-width: 768px) {
+  .dashboard-header {
+    padding-left: 74px !important;
+  }
+}
