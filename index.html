@@ -11,6 +11,7 @@
 
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/landing.css" />
+  <link rel="stylesheet" href="./css/chatbot.css" />
 </head>
 
 <body>
@@ -314,10 +315,65 @@
         <!-- Isi dashboard dirender oleh js/main.js -->
       </section>
     </main>
+
+    <!-- EDULAB AI CHATBOT (dashboard only) -->
+    <div id="edulabChatbot" class="edulab-chatbot" data-webhook-url="">
+      <button
+        id="edulabChatToggle"
+        class="edulab-chat-toggle"
+        type="button"
+        aria-label="Buka EduLab AI Assistant"
+        aria-expanded="false"
+        aria-controls="edulabChatPanel"
+      >
+        <span class="edulab-chat-toggle-icon" aria-hidden="true">✦</span>
+        <span class="edulab-chat-toggle-label">Tanya EduLab AI</span>
+      </button>
+
+      <section id="edulabChatPanel" class="edulab-chat-panel" aria-label="EduLab AI Assistant" hidden>
+        <header class="edulab-chat-header">
+          <div class="edulab-chat-brand">
+            <div class="edulab-chat-avatar" aria-hidden="true">✦</div>
+            <div>
+              <strong>EduLab AI</strong>
+              <span><i></i> Asisten belajar aktif</span>
+            </div>
+          </div>
+          <div class="edulab-chat-header-actions">
+            <button id="edulabChatNew" type="button" title="Percakapan baru" aria-label="Mulai percakapan baru">＋</button>
+            <button id="edulabChatClose" type="button" title="Tutup chat" aria-label="Tutup chatbot">×</button>
+          </div>
+        </header>
+
+        <div id="edulabChatMessages" class="edulab-chat-messages" role="log" aria-live="polite">
+          <div class="edulab-chat-welcome">
+            <div class="edulab-chat-welcome-icon">✦</div>
+            <strong>Halo! Ada yang bisa gw bantu?</strong>
+            <p>Tanya tentang EduLab atau diskusikan materi pelajaran bersama AI Tutor.</p>
+            <div class="edulab-chat-suggestions">
+              <button type="button" data-chat-suggestion="Apa saja fitur yang tersedia di EduLab?">Fitur EduLab</button>
+              <button type="button" data-chat-suggestion="Bantu jelaskan konsep fotosintesis dengan sederhana.">Belajar materi</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="edulabChatStatus" class="edulab-chat-status" aria-live="polite"></div>
+        <form id="edulabChatForm" class="edulab-chat-form">
+          <label class="sr-only" for="edulabChatInput">Tulis pertanyaan</label>
+          <textarea id="edulabChatInput" rows="1" maxlength="6000" placeholder="Tulis pertanyaan lo..." required></textarea>
+          <button id="edulabChatSend" type="submit" aria-label="Kirim pesan">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3-7-8-1Zm8 1 8-9"/></svg>
+          </button>
+        </form>
+        <p class="edulab-chat-disclaimer">EduLab AI dapat membuat kesalahan. Periksa informasi penting.</p>
+      </section>
+    </div>
+
   </section>
 
   <script src="./js/data_funnel.js"></script>
   <script src="./js/main.js"></script>
+  <script src="./js/chatbot.js"></script>
 
   <script>
   function showPage(pageId) {

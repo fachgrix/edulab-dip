@@ -54,6 +54,10 @@ function showDashboardPage() {
   dashboardPage.classList.remove("hidden");
 
   fetchEduFunnelData();
+
+  if (window.EduLabChatbot) {
+    window.EduLabChatbot.onDashboardReady();
+  }
 }
 
 function createSupabaseClient() {
@@ -73,7 +77,7 @@ function createSupabaseClient() {
       }
     });
   }
-
+window.eduLabSupabase = supabaseClient;
   return supabaseClient;
 }
 
