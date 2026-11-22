@@ -728,11 +728,24 @@ async function fetchEduFunnelData(targetPage = "overview") {
 }
 
 /* ================= NAVIGATION ================= */
+function closeSidebarDrawerIfOpen() {
+  const sidebar = document.getElementById("dashboardSidebar");
+  const toggle = document.getElementById("mobileNavToggle");
+  if (sidebar && sidebar.classList.contains("is-open")) {
+    sidebar.classList.remove("is-open");
+    document.body.classList.remove("nav-open");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  }
+}
+
 function navigateToDashboardPage(page) {
   if (ANALYTICS_PAGES.includes(page) && currentUserRole !== "admin") {
     page = "home";
   }
 
+  closeSidebarDrawerIfOpen();
   setActiveMenu(page);
   renderPage(page);
   window.scrollTo(0, 0);
@@ -3112,6 +3125,141 @@ function downloadReport() {
 }
 
 /* ================= INIT ================= */
+const THEME_STORAGE_KEY = "edulab_theme";
+
+function getInitialTheme() {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") {
+      return saved;
+    }
+  } catch (err) {
+    // Abaikan jika localStorage diblokir
+  }
+
+  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    return "dark";
+  }
+
+  return "light";
+}
+
+function updateThemeSwitcherButtons(activeTheme) {
+  document.querySelectorAll("[data-theme-choice]").forEach(function (button) {
+    const isActive = button.dataset.themeChoice === activeTheme;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function applyTheme(theme, persist = true) {
+  const validTheme = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", validTheme);
+  updateThemeSwitcherButtons(validTheme);
+
+  if (persist) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, validTheme);
+    } catch (err) {
+      // Abaikan jika localStorage diblokir
+    }
+  }
+}
+
+function initSidebarAndThemeEnhancements() {
+  applyTheme(getInitialTheme(), false);
+
+  const sidebar = document.getElementById("dashboardSidebar");
+  const toggle = document.getElementById("mobileNavToggle");
+  const sidebarBottom = sidebar ? sidebar.querySelector(".sidebar-bottom") : null;
+
+  // 1. Inject Theme Switcher di bagian bawah hamburger navigation
+  if (sidebarBottom && !document.getElementById("edulabThemeSwitcher")) {
+    const switcherWrapper = document.createElement("div");
+    switcherWrapper.id = "edulabThemeSwitcher";
+    switcherWrapper.className = "theme-switcher";
+    switcherWrapper.innerHTML = `
+      <span class="theme-switcher-label">TEMA TAMPILAN</span>
+      <div class="theme-switcher-group" role="group" aria-label="Pilih tema tampilan">
+        <button type="button" class="theme-option-btn" data-theme-choice="light" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <span>Light</span>
+        </button>
+        <button type="button" class="theme-option-btn" data-theme-choice="dark" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <span>Dark</span>
+        </button>
+      </div>
+    `;
+
+    sidebarBottom.insertBefore(switcherWrapper, sidebarBottom.firstChild);
+    updateThemeSwitcherButtons(document.documentElement.getAttribute("data-theme") || "light");
+
+    switcherWrapper.querySelectorAll("[data-theme-choice]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        applyTheme(button.dataset.themeChoice, true);
+      });
+    });
+  }
+
+  // 2. Inject Navigation Backdrop Blur Overlay
+  let backdrop = document.getElementById("sidebarBackdrop");
+  if (dashboardPage && sidebar && !backdrop) {
+    backdrop = document.createElement("div");
+    backdrop.id = "sidebarBackdrop";
+    backdrop.className = "sidebar-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+    dashboardPage.insertBefore(backdrop, sidebar);
+  }
+
+  function closeNavigationDrawer() {
+    if (!sidebar) return;
+    sidebar.classList.remove("is-open");
+    document.body.classList.remove("nav-open");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  // Klik di luar sidebar (backdrop) menutup navigation
+  if (backdrop) {
+    backdrop.addEventListener("click", function () {
+      closeNavigationDrawer();
+    });
+  }
+
+  // Klik luar sidebar pada area dokumen
+  document.addEventListener("mousedown", function (event) {
+    if (!sidebar || !sidebar.classList.contains("is-open")) return;
+    const clickedInsideSidebar = sidebar.contains(event.target);
+    const clickedToggle = toggle && toggle.contains(event.target);
+    if (!clickedInsideSidebar && !clickedToggle) {
+      closeNavigationDrawer();
+    }
+  });
+
+  // Tombol Escape menutup navigation
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && sidebar && sidebar.classList.contains("is-open")) {
+      closeNavigationDrawer();
+      if (toggle) toggle.focus();
+    }
+  });
+}
+
+applyTheme(getInitialTheme(), false);
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initSidebarAndThemeEnhancements);
+} else {
+  initSidebarAndThemeEnhancements();
+}
+
 window.addEventListener("load", async function () {
   try {
     const user = await getCurrentSupabaseUser();

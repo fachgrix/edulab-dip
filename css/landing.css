@@ -1,6 +1,7 @@
 /* =========================================
    EDULAB WELCOME PAGE & SCHOLARSHIP MODULES — landing.css
    Modern Academic Professional × Modern EdTech
+   Theme-Adaptive (Light & Dark Mode via CSS Variables)
 ========================================= */
 
 html {
@@ -18,11 +19,16 @@ html {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background-color: var(--bg-offwhite);
+  color: var(--text-primary);
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+html[data-theme="dark"] #landingPage {
   background:
     radial-gradient(ellipse at 78% 18%, rgba(117, 100, 181, 0.14), transparent 44%),
     radial-gradient(ellipse at 18% 82%, rgba(34, 184, 207, 0.10), transparent 44%),
-    linear-gradient(140deg, #101C35 0%, #162646 54%, #263B61 100%);
-  color: #FFFFFF;
+    linear-gradient(140deg, #101C35 0%, #162646 58%, #1E3158 100%);
 }
 
 .wl-main {
@@ -58,7 +64,7 @@ html {
   color: #FFFFFF;
   background: var(--edulab-blue, #263B61);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 4px 14px rgba(10, 18, 36, 0.22);
+  box-shadow: 0 4px 14px rgba(16, 28, 53, 0.18);
 }
 
 .wl-brand-name {
@@ -66,13 +72,13 @@ html {
   font-size: 20px;
   font-weight: 700;
   line-height: 1.2;
-  color: #FFFFFF;
+  color: var(--text-heading);
 }
 
 .wl-brand-name small {
   display: block;
   margin-top: 3px;
-  color: rgba(233, 234, 244, 0.76);
+  color: var(--text-muted);
   font-family: var(--font-body, "Anek Latin", sans-serif);
   font-size: 12.5px;
   font-weight: 500;
@@ -92,13 +98,13 @@ html {
   line-height: 1.18;
   letter-spacing: -0.7px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--text-heading);
 }
 
 .wl-desc {
   max-width: 530px;
   margin-bottom: 30px;
-  color: rgba(233, 234, 244, 0.84);
+  color: var(--text-secondary);
   font-size: 16px;
   line-height: 1.72;
 }
@@ -128,24 +134,12 @@ html {
   transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-/* Primary button: Academic Blue */
+/* Primary button: Academic Blue (or Soft Violet in Dark Mode) */
 .wl-btn-primary {
   border: 1px solid var(--edulab-blue, #263B61);
   color: #FFFFFF;
   background: var(--edulab-blue, #263B61);
   box-shadow: 0 2px 8px rgba(16, 28, 53, 0.14);
-}
-
-#landingPage .wl-btn-primary {
-  background: var(--accent-cyan, #22B8CF);
-  border-color: var(--accent-cyan, #22B8CF);
-  color: #101C35;
-}
-
-#landingPage .wl-btn-primary:hover {
-  background: #1CA6BC;
-  border-color: #1CA6BC;
-  color: #101C35;
 }
 
 .wl-btn-primary:hover {
@@ -155,41 +149,40 @@ html {
   box-shadow: 0 6px 14px rgba(16, 28, 53, 0.18);
 }
 
+html[data-theme="dark"] .wl-btn-primary {
+  background: var(--accent-violet, #7564B5);
+  border-color: var(--accent-violet, #7564B5);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .wl-btn-primary:hover {
+  background: #6453A3;
+  border-color: #6453A3;
+}
+
 /* Secondary button: Neutral surface */
 .wl-btn-secondary {
   border: 1px solid var(--border-strong, #D5DBE6);
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
   background: var(--surface-white, #FFFFFF);
 }
 
 .wl-btn-secondary:hover {
   background: var(--accent-lavender, #E9EAF4);
-  border-color: #C2C9DC;
+  border-color: var(--accent-violet, #7564B5);
   transform: translateY(-1px);
-}
-
-#landingPage .wl-btn-secondary {
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-#landingPage .wl-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.42);
 }
 
 /* Ghost button: Soft Violet / Lavender accent */
 .wl-btn-ghost {
-  border: 1px solid rgba(117, 100, 181, 0.30);
-  color: var(--edulab-blue, #263B61);
-  background: var(--accent-lavender, #E9EAF4);
+  border: 1px solid var(--border-strong);
+  color: var(--link-accent);
+  background: var(--accent-lavender);
 }
 
 .wl-btn-ghost:hover {
-  background: #DDDFF0;
   border-color: var(--accent-violet, #7564B5);
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
   transform: translateY(-1px);
 }
 
@@ -210,8 +203,9 @@ html {
   height: auto;
   padding: 18px;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: var(--surface-white);
+  border: 1px solid var(--border-gray);
+  box-shadow: var(--glass-shadow);
 }
 
 /* WELCOME FOOTER */
@@ -220,8 +214,8 @@ html {
   width: 100%;
   padding: 20px;
   text-align: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(233, 234, 244, 0.66);
+  border-top: 1px solid var(--border-gray);
+  color: var(--text-muted);
   font-size: 12.5px;
 }
 
@@ -259,15 +253,15 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--edulab-blue, #263B61);
-  background: var(--accent-lavender, #E9EAF4);
-  border: 1px solid rgba(117, 100, 181, 0.25);
+  color: var(--text-heading);
+  background: var(--accent-lavender);
+  border: 1px solid var(--border-strong);
 }
 
 .role-pill.admin {
-  color: #101C35;
-  background: rgba(34, 184, 207, 0.16);
-  border-color: rgba(34, 184, 207, 0.42);
+  color: var(--link-accent);
+  background: rgba(34, 184, 207, 0.14);
+  border-color: rgba(34, 184, 207, 0.38);
 }
 
 /* =========================================
@@ -287,9 +281,9 @@ html {
   gap: 8px;
   padding: 12px 16px;
   border-radius: 12px;
-  background: var(--surface-white, #FFFFFF);
-  border: 1px solid var(--border-gray, #E7EAF0);
-  box-shadow: 0 2px 8px rgba(16, 28, 53, 0.04);
+  background: var(--surface-white);
+  border: 1px solid var(--border-gray);
+  box-shadow: var(--glass-shadow);
 }
 
 .sch-anchor-bar a {
@@ -298,10 +292,10 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 12.5px;
   font-weight: 500;
-  color: var(--edulab-blue, #263B61);
+  color: var(--text-secondary);
   text-decoration: none;
-  background: var(--bg-offwhite, #F7F8FC);
-  border: 1px solid var(--border-gray, #E7EAF0);
+  background: var(--bg-offwhite);
+  border: 1px solid var(--border-gray);
   transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
@@ -330,17 +324,21 @@ html {
   margin-bottom: 6px;
 }
 
+html[data-theme="dark"] .wl-eyebrow {
+  color: var(--accent-cyan, #22B8CF);
+}
+
 .wl-section-header h2 {
   font-size: clamp(20px, 2.2vw, 25px);
   font-weight: 700;
   line-height: 1.25;
   margin-bottom: 6px;
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
 }
 
 .wl-section-header span {
   display: block;
-  color: var(--text-muted, #667085);
+  color: var(--text-muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -360,17 +358,16 @@ html {
 }
 
 .wl-glass-card {
-  background: var(--surface-white, #FFFFFF);
-  border: 1px solid var(--border-gray, #E7EAF0);
+  background: var(--surface-white);
+  border: 1px solid var(--border-gray);
   border-radius: 12px;
   padding: 24px;
-  box-shadow: 0 2px 10px rgba(16, 28, 53, 0.04);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: var(--glass-shadow);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.22s ease;
 }
 
 .wl-glass-card:hover {
-  border-color: var(--border-strong, #D5DBE6);
-  box-shadow: 0 6px 20px rgba(16, 28, 53, 0.07);
+  border-color: var(--border-strong);
 }
 
 .wl-card-top {
@@ -387,9 +384,9 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 11px;
   font-weight: 600;
-  color: var(--edulab-blue, #263B61);
-  background: var(--accent-lavender, #E9EAF4);
-  border: 1px solid rgba(117, 100, 181, 0.22);
+  color: var(--text-heading);
+  background: var(--accent-lavender);
+  border: 1px solid var(--border-strong);
   padding: 4px 10px;
   border-radius: 999px;
 }
@@ -397,18 +394,18 @@ html {
 .wl-tag-subtle {
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-muted, #667085);
+  color: var(--text-muted);
 }
 
 .wl-glass-card h3 {
   font-size: 18px;
   font-weight: 700;
   margin-bottom: 10px;
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
 }
 
 .wl-glass-card p {
-  color: var(--text-secondary, #344054);
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.65;
   margin-bottom: 14px;
@@ -419,8 +416,8 @@ html {
   font-size: 12px;
   padding: 2px 6px;
   border-radius: 5px;
-  color: var(--edulab-blue, #263B61);
-  background: var(--accent-lavender, #E9EAF4);
+  color: var(--link-accent);
+  background: var(--accent-lavender);
 }
 
 /* LISTS & STATUS STEPS */
@@ -432,7 +429,7 @@ html {
   gap: 10px;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid var(--border-gray, #E7EAF0);
+  border-top: 1px solid var(--border-gray);
 }
 
 .wl-meta-list li {
@@ -444,12 +441,12 @@ html {
 }
 
 .wl-meta-list li span {
-  color: var(--text-muted, #667085);
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 
 .wl-meta-list li strong {
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
   font-weight: 600;
   text-align: right;
 }
@@ -467,19 +464,19 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 12px;
   font-weight: 500;
-  color: var(--edulab-blue, #263B61);
-  background: var(--bg-offwhite, #F7F8FC);
-  border: 1px solid var(--border-strong, #D5DBE6);
+  color: var(--text-secondary);
+  background: var(--bg-offwhite);
+  border: 1px solid var(--border-strong);
 }
 
 .wl-note {
   margin-bottom: 0 !important;
   padding: 12px 14px;
   border-radius: 8px;
-  background: #F0F9FB;
-  border: 1px solid rgba(34, 184, 207, 0.28);
+  background: var(--note-bg);
+  border: 1px solid var(--note-border);
   border-left: 3px solid var(--accent-cyan, #22B8CF);
-  color: var(--edulab-navy, #101C35) !important;
+  color: var(--text-primary) !important;
   font-size: 13px !important;
 }
 
@@ -493,13 +490,13 @@ html {
 .wl-check-list li {
   position: relative;
   padding-left: 22px;
-  color: var(--text-secondary, #344054);
+  color: var(--text-secondary);
   font-size: 13.8px;
   line-height: 1.6;
 }
 
 .wl-check-list li strong {
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
 }
 
 .wl-check-list li::before {
@@ -510,6 +507,10 @@ html {
   color: var(--accent-violet, #7564B5);
   font-size: 18px;
   font-weight: 700;
+}
+
+html[data-theme="dark"] .wl-check-list li::before {
+  color: var(--accent-cyan, #22B8CF);
 }
 
 /* DOCUMENT LIST */
@@ -527,8 +528,8 @@ html {
   gap: 12px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--bg-offwhite, #F7F8FC);
-  border: 1px solid var(--border-gray, #E7EAF0);
+  background: var(--bg-offwhite);
+  border: 1px solid var(--border-gray);
 }
 
 .wl-doc-badge {
@@ -538,15 +539,15 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 11px;
   font-weight: 600;
-  color: #067647;
-  background: #ECFDF3;
-  border: 1px solid #ABEFC6;
+  color: var(--status-success-text);
+  background: var(--status-success-bg);
+  border: 1px solid var(--status-success-border);
 }
 
 .wl-doc-badge.optional {
-  color: var(--edulab-blue, #263B61);
-  background: var(--accent-lavender, #E9EAF4);
-  border-color: rgba(117, 100, 181, 0.25);
+  color: var(--text-secondary);
+  background: var(--accent-lavender);
+  border-color: var(--border-strong);
 }
 
 .wl-doc-list li strong {
@@ -554,14 +555,14 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 13.8px;
   font-weight: 600;
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
   margin-bottom: 2px;
 }
 
 .wl-doc-list li span {
   display: block;
   font-size: 12.5px;
-  color: var(--text-muted, #667085);
+  color: var(--text-muted);
 }
 
 /* PLACEHOLDER BANNERS & BOXES */
@@ -570,10 +571,10 @@ html {
   margin-bottom: 18px;
   padding: 14px 18px;
   border-radius: 10px;
-  background: #FFFAEB;
-  border: 1px solid #FEDF89;
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
   border-left: 4px solid #F79009;
-  color: #7A2E0E;
+  color: var(--status-warn-text);
   font-size: 13.5px;
   line-height: 1.6;
 }
@@ -583,17 +584,17 @@ html {
   font-size: 12px;
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(181, 71, 8, 0.10);
-  color: #7A2E0E;
+  background: rgba(247, 144, 9, 0.14);
+  color: var(--status-warn-text);
 }
 
 .wl-placeholder-box {
   margin-top: 12px;
   padding: 11px 13px;
   border-radius: 8px;
-  background: var(--bg-offwhite, #F7F8FC);
-  border: 1px dashed #B9C0D4;
-  color: var(--text-muted, #667085);
+  background: var(--bg-offwhite);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-muted);
   font-size: 12.5px;
   line-height: 1.55;
 }
@@ -625,7 +626,7 @@ html {
   font-size: 14px;
   color: #FFFFFF;
   background: var(--edulab-blue, #263B61);
-  border: 1px solid rgba(16, 28, 53, 0.12);
+  border: 1px solid var(--border-strong);
 }
 
 .wl-timeline-card p {
@@ -636,9 +637,9 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 11.5px;
   font-weight: 600;
-  color: #B54708;
-  background: #FFFAEB;
-  border: 1px solid #FEDF89;
+  color: var(--status-warn-text);
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
   padding: 3px 10px;
   border-radius: 999px;
 }
@@ -662,7 +663,7 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 26px;
   font-weight: 700;
-  color: var(--edulab-blue, #263B61);
+  color: var(--link-accent);
 }
 
 /* FAQ ACCORDION */
@@ -682,7 +683,7 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 15px;
   font-weight: 600;
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
   list-style: none;
   display: flex;
   align-items: center;
@@ -702,8 +703,8 @@ html {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent-lavender, #E9EAF4);
-  color: var(--edulab-blue, #263B61);
+  background: var(--accent-lavender);
+  color: var(--text-heading);
   font-size: 17px;
   font-weight: 600;
   flex-shrink: 0;
@@ -719,8 +720,8 @@ html {
   margin-top: 12px;
   margin-bottom: 0;
   padding-top: 12px;
-  border-top: 1px solid var(--border-gray, #E7EAF0);
-  color: var(--text-secondary, #344054);
+  border-top: 1px solid var(--border-gray);
+  color: var(--text-secondary);
 }
 
 /* =========================================
@@ -747,37 +748,37 @@ html {
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-secondary, #344054);
+  color: var(--text-secondary);
 }
 
 .sch-field input,
 .sch-field select,
 .sch-field textarea {
   width: 100%;
-  border: 1px solid var(--border-strong, #D5DBE6);
+  border: 1px solid var(--border-strong);
   outline: none;
   border-radius: 8px;
   padding: 10px 13px;
-  color: var(--text-primary, #101C35);
-  background: var(--surface-white, #FFFFFF);
+  color: var(--text-primary);
+  background: var(--bg-offwhite);
   font: inherit;
   font-size: 14px;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.22s ease;
 }
 
 .sch-field input[readonly] {
-  background: var(--bg-offwhite, #F7F8FC);
-  color: var(--text-muted, #667085);
+  background: var(--surface-muted);
+  color: var(--text-muted);
 }
 
 .sch-field input::placeholder,
 .sch-field textarea::placeholder {
-  color: #98A2B3;
+  color: var(--placeholder-text);
 }
 
 .sch-field select option {
-  background: var(--surface-white, #FFFFFF);
-  color: var(--text-primary, #101C35);
+  background: var(--surface-white);
+  color: var(--text-primary);
 }
 
 .sch-field textarea {
@@ -789,8 +790,8 @@ html {
 .sch-field input:focus,
 .sch-field select:focus,
 .sch-field textarea:focus {
-  border-color: var(--edulab-blue, #263B61);
-  box-shadow: 0 0 0 3px rgba(38, 59, 97, 0.12);
+  border-color: var(--accent-violet, #7564B5);
+  box-shadow: 0 0 0 3px rgba(117, 100, 181, 0.18);
 }
 
 .sch-doc-upload-row {
@@ -801,25 +802,25 @@ html {
   gap: 14px;
   padding: 13px 15px;
   border-radius: 10px;
-  background: var(--bg-offwhite, #F7F8FC);
-  border: 1px solid var(--border-gray, #E7EAF0);
+  background: var(--bg-offwhite);
+  border: 1px solid var(--border-gray);
 }
 
 .sch-doc-upload-row strong {
   display: block;
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 13.8px;
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
 }
 
 .sch-doc-upload-row span {
   font-size: 12.5px;
-  color: var(--text-muted, #667085);
+  color: var(--text-muted);
 }
 
 .sch-doc-upload-row input[type="file"] {
   font-size: 12.5px;
-  color: var(--text-secondary, #344054);
+  color: var(--text-secondary);
   max-width: 260px;
 }
 
@@ -831,8 +832,8 @@ html {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 20px;
-  background: linear-gradient(135deg, #F3F4FA 0%, #E9EAF4 100%);
-  border: 1px solid #D4D7EA;
+  background: linear-gradient(135deg, var(--surface-white) 0%, var(--accent-lavender) 100%);
+  border: 1px solid var(--border-strong);
 }
 
 .wl-cta-content {
@@ -841,13 +842,13 @@ html {
 
 .wl-cta-content h2 {
   font-size: clamp(20px, 2.2vw, 24px);
-  color: var(--edulab-navy, #101C35);
+  color: var(--text-heading);
   margin-bottom: 6px;
 }
 
 .wl-cta-content p {
   margin-bottom: 0;
-  color: var(--text-secondary, #344054);
+  color: var(--text-secondary);
 }
 
 /* =========================================

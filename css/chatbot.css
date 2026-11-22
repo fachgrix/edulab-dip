@@ -1,6 +1,7 @@
 /* =========================================
    EDULAB AI ASSISTANT — chatbot.css
    Modern Academic Professional × Modern EdTech
+   Theme-Adaptive (Light & Dark Mode)
 ========================================= */
 
 .edulab-chatbot {
@@ -8,18 +9,20 @@
   --chat-blue: #263B61;
   --chat-blue-hover: #1D2E4D;
   --chat-violet: #7564B5;
-  --chat-lavender: #E9EAF4;
+  --chat-lavender: var(--accent-lavender, #E9EAF4);
   --chat-cyan: #22B8CF;
-  --chat-bg: #F7F8FC;
-  --chat-white: #FFFFFF;
-  --chat-border: #E7EAF0;
-  --chat-muted: #667085;
+  --chat-bg: var(--bg-offwhite, #F7F8FC);
+  --chat-surface: var(--surface-white, #FFFFFF);
+  --chat-border: var(--border-gray, #E7EAF0);
+  --chat-border-strong: var(--border-strong, #D5DBE6);
+  --chat-text: var(--text-primary, #101C35);
+  --chat-muted: var(--text-muted, #667085);
 
   position: fixed;
   right: 26px;
   bottom: 24px;
   z-index: 1200;
-  color: var(--chat-navy);
+  color: var(--chat-text);
   font-family: var(--font-body, "Anek Latin", "Inter", sans-serif);
 }
 
@@ -33,7 +36,7 @@
   padding: 11px 18px 11px 12px;
   color: #FFFFFF;
   background: var(--chat-blue);
-  box-shadow: 0 10px 26px rgba(16, 28, 53, 0.22);
+  box-shadow: 0 10px 26px rgba(10, 18, 36, 0.25);
   cursor: pointer;
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 13.5px;
@@ -41,10 +44,19 @@
   transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+html[data-theme="dark"] .edulab-chat-toggle {
+  background: var(--chat-violet);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
 .edulab-chat-toggle:hover {
   background: var(--chat-blue-hover);
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(16, 28, 53, 0.28);
+  box-shadow: 0 14px 32px rgba(10, 18, 36, 0.32);
+}
+
+html[data-theme="dark"] .edulab-chat-toggle:hover {
+  background: #6453A3;
 }
 
 .edulab-chat-toggle-icon {
@@ -69,10 +81,11 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--chat-border);
+  border: 1px solid var(--chat-border-strong);
   border-radius: 16px;
-  background: var(--chat-white);
-  box-shadow: 0 20px 55px rgba(16, 28, 53, 0.20);
+  background: var(--chat-surface);
+  box-shadow: 0 20px 55px rgba(5, 10, 22, 0.28);
+  transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
 .edulab-chat-panel[hidden] {
@@ -166,13 +179,13 @@
   padding: 18px 16px;
   background: var(--chat-bg);
   scrollbar-width: thin;
-  scrollbar-color: #CBD5E1 transparent;
+  scrollbar-color: var(--chat-border-strong) transparent;
 }
 
 .edulab-chat-welcome {
   margin: auto 0;
   text-align: center;
-  color: var(--chat-navy);
+  color: var(--chat-text);
   padding: 14px 10px;
 }
 
@@ -183,8 +196,8 @@
   border-radius: 12px;
   font-size: 21px;
   background: var(--chat-lavender);
-  color: var(--chat-blue);
-  border: 1px solid rgba(117, 100, 181, 0.24);
+  color: var(--link-accent, #263B61);
+  border: 1px solid var(--chat-border-strong);
 }
 
 .edulab-chat-welcome strong {
@@ -192,7 +205,7 @@
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 15px;
   font-weight: 700;
-  color: var(--chat-navy);
+  color: var(--chat-text);
 }
 
 .edulab-chat-welcome p {
@@ -211,16 +224,16 @@
 }
 
 .edulab-chat-suggestions button {
-  border: 1px solid rgba(117, 100, 181, 0.30);
+  border: 1px solid var(--chat-border-strong);
   border-radius: 999px;
   padding: 7px 12px;
-  color: var(--chat-blue);
+  color: var(--chat-text);
   background: var(--chat-lavender);
   cursor: pointer;
   font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 11.5px;
   font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .edulab-chat-suggestions button:hover {
@@ -262,12 +275,16 @@
   border-bottom-right-radius: 4px;
 }
 
+html[data-theme="dark"] .edulab-chat-message.user .edulab-chat-bubble {
+  background: var(--chat-violet);
+}
+
 .edulab-chat-message.assistant .edulab-chat-bubble {
-  color: var(--chat-navy);
-  background: var(--chat-white);
+  color: var(--chat-text);
+  background: var(--chat-surface);
   border: 1px solid var(--chat-border);
   border-bottom-left-radius: 4px;
-  box-shadow: 0 1px 3px rgba(16, 28, 53, 0.04);
+  box-shadow: 0 1px 3px rgba(10, 18, 36, 0.06);
 }
 
 .edulab-chat-meta {
@@ -279,13 +296,13 @@
 .edulab-chat-status {
   min-height: 18px;
   padding: 2px 16px;
-  background: var(--chat-white);
+  background: var(--chat-surface);
   color: var(--chat-muted);
   font-size: 11.5px;
 }
 
 .edulab-chat-status.error {
-  color: #B42318;
+  color: var(--status-danger-text, #B42318);
 }
 
 .edulab-chat-form {
@@ -294,15 +311,15 @@
   gap: 8px;
   margin: 4px 12px 0;
   padding: 8px 8px 8px 12px;
-  border: 1px solid #D5DBE6;
+  border: 1px solid var(--chat-border-strong);
   border-radius: 12px;
-  background: var(--chat-white);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  background: var(--chat-bg);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.22s ease;
 }
 
 .edulab-chat-form:focus-within {
-  border-color: var(--chat-blue);
-  box-shadow: 0 0 0 3px rgba(38, 59, 97, 0.12);
+  border-color: var(--chat-violet);
+  box-shadow: 0 0 0 3px rgba(117, 100, 181, 0.16);
 }
 
 .edulab-chat-form textarea {
@@ -312,7 +329,7 @@
   resize: none;
   border: 0;
   outline: 0;
-  color: var(--chat-navy);
+  color: var(--chat-text);
   background: transparent;
   font: inherit;
   font-size: 13.5px;
@@ -320,7 +337,7 @@
 }
 
 .edulab-chat-form textarea::placeholder {
-  color: #98A2B3;
+  color: var(--placeholder-text, #98A2B3);
 }
 
 .edulab-chat-form button {
@@ -337,8 +354,16 @@
   transition: background-color 0.15s ease;
 }
 
+html[data-theme="dark"] .edulab-chat-form button {
+  background: var(--chat-violet);
+}
+
 .edulab-chat-form button:hover:not(:disabled) {
   background: var(--chat-blue-hover);
+}
+
+html[data-theme="dark"] .edulab-chat-form button:hover:not(:disabled) {
+  background: #6453A3;
 }
 
 .edulab-chat-form button:disabled {
@@ -358,7 +383,7 @@
 
 .edulab-chat-disclaimer {
   padding: 7px 12px 10px;
-  background: var(--chat-white);
+  background: var(--chat-surface);
   color: var(--chat-muted);
   text-align: center;
   font-size: 10px;
