@@ -1,13 +1,18 @@
 let appData = null;
 let monthlyChart = null;
 
-let currentPage = "overview";
+let currentPage = "home";
 let currentChannel = "all";
 let currentDateRange = "7";
 let supabaseClient = null;
 let supabaseDataClient = null;
 let activeDataSource = "none";
 let dailyAggregationCache = null;
+let currentUser = null;
+let currentUserRole = "applicant";
+let analyticsDataFetchPromise = null;
+
+const ANALYTICS_PAGES = ["overview", "channel", "funnel", "table"];
 
 const SUPABASE_URL = "https://huunpjwzlmtvasodpqhm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_LLF4pz98f34Nu6VbyF87iw_1uAK2cHY";
@@ -20,6 +25,7 @@ const CHANNEL_TRAFFIC_KEYS = {
 };
 
 /* ================= ELEMENTS ================= */
+const landingPage = document.getElementById("landingPage");
 const registerPage = document.getElementById("registerPage");
 const loginPage = document.getElementById("loginPage");
 const dashboardPage = document.getElementById("dashboardPage");
@@ -34,26 +40,130 @@ const logoutButton = document.getElementById("logoutButton");
 
 const channelFilter = document.getElementById("channelFilter");
 const dateFilter = document.getElementById("dateFilter");
+const analyticsFilterGroup = document.getElementById("analyticsFilterGroup");
+const adminAnalyticsMenuGroup = document.getElementById("adminAnalyticsMenuGroup");
+const headerRoleBadge = document.getElementById("headerRoleBadge");
+const sidebarRoleLabel = document.getElementById("sidebarRoleLabel");
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getCurrentUserDisplayName() {
+  if (!currentUser) return "Peserta";
+  const metaName = currentUser.user_metadata && currentUser.user_metadata.full_name;
+  if (metaName && String(metaName).trim()) {
+    return String(metaName).trim();
+  }
+  if (currentUser.email) {
+    return currentUser.email.split("@")[0];
+  }
+  return "Peserta";
+}
+
+async function resolveCurrentUserRole(user) {
+  if (!user || !user.id) return "applicant";
+
+  try {
+    const client = createSupabaseClient();
+    const { data, error } = await client
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (!error && data && data.role) {
+      return String(data.role).toLowerCase() === "admin" ? "admin" : "applicant";
+    }
+  } catch (err) {
+    console.warn("Gagal memeriksa role pengguna, menggunakan default applicant:", err);
+  }
+
+  return "applicant";
+}
+
+function configureSidebarByRole(role) {
+  const isAdmin = role === "admin";
+
+  if (headerRoleBadge) {
+    headerRoleBadge.textContent = isAdmin ? "Admin" : "Peserta";
+    headerRoleBadge.classList.toggle("admin", isAdmin);
+  }
+
+  if (sidebarRoleLabel) {
+    sidebarRoleLabel.textContent = isAdmin ? "Admin Beasiswa 2026" : "Portal Peserta 2026";
+  }
+
+  if (adminAnalyticsMenuGroup) {
+    if (isAdmin) {
+      adminAnalyticsMenuGroup.classList.remove("hidden");
+      adminAnalyticsMenuGroup.setAttribute("aria-hidden", "false");
+      adminAnalyticsMenuGroup.innerHTML = `
+        <span class="menu-group-label">ANALYTICS ADMIN</span>
+        <nav class="menu" aria-label="Menu Analytics Admin">
+          <button type="button" class="menu-item" data-page="overview">Ringkasan</button>
+          <button type="button" class="menu-item" data-page="channel">Analisis Channel</button>
+          <button type="button" class="menu-item" data-page="funnel">Funnel Penerimaan</button>
+          <button type="button" class="menu-item" data-page="table">Tabel Data</button>
+        </nav>
+      `;
+    } else {
+      adminAnalyticsMenuGroup.innerHTML = "";
+      adminAnalyticsMenuGroup.classList.add("hidden");
+      adminAnalyticsMenuGroup.setAttribute("aria-hidden", "true");
+    }
+  }
+}
 
 /* ================= PAGE SWITCHING ================= */
+function showLandingPage() {
+  if (landingPage) landingPage.classList.remove("hidden");
+  registerPage.classList.add("hidden");
+  loginPage.classList.add("hidden");
+  dashboardPage.classList.add("hidden");
+  window.scrollTo(0, 0);
+}
+
 function showRegisterPage() {
+  if (landingPage) landingPage.classList.add("hidden");
   registerPage.classList.remove("hidden");
   loginPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
+  window.scrollTo(0, 0);
 }
 
 function showLoginPage() {
+  if (landingPage) landingPage.classList.add("hidden");
   registerPage.classList.add("hidden");
   loginPage.classList.remove("hidden");
   dashboardPage.classList.add("hidden");
+  window.scrollTo(0, 0);
 }
 
-function showDashboardPage() {
+async function showDashboardPage() {
+  if (landingPage) landingPage.classList.add("hidden");
   registerPage.classList.add("hidden");
   loginPage.classList.add("hidden");
   dashboardPage.classList.remove("hidden");
+  window.scrollTo(0, 0);
 
-  fetchEduFunnelData();
+  currentUser = await getCurrentSupabaseUser();
+  currentUserRole = await resolveCurrentUserRole(currentUser);
+  configureSidebarByRole(currentUserRole);
+
+  setupNavigation();
+  setupFilters();
+  setActiveMenu("home");
+  renderPage("home");
+
+  if (currentUserRole === "admin") {
+    ensureAnalyticsDataLoaded();
+  }
 
   if (window.EduLabChatbot) {
     window.EduLabChatbot.onDashboardReady();
@@ -218,7 +328,10 @@ logoutButton.addEventListener("click", async function () {
     console.error("Gagal logout Supabase:", error);
   }
 
-  showLoginPage();
+  currentUser = null;
+  currentUserRole = "applicant";
+  configureSidebarByRole("applicant");
+  showLandingPage();
 });
 
 /* ================= FETCH DATA ================= */
@@ -552,40 +665,25 @@ async function fetchJsonFallbackData() {
   throw new Error("Fallback data_funnel tidak tersedia.");
 }
 
-async function fetchEduFunnelData() {
-  try {
-    app.innerHTML = `
-      <section class="loading-state">
-        <h2>Loading data...</h2>
-        <p>Sedang mengambil data dashboard dari Supabase.</p>
-      </section>
-    `;
+async function ensureAnalyticsDataLoaded() {
+  if (appData) return appData;
+  if (analyticsDataFetchPromise) return analyticsDataFetchPromise;
 
-    appData = await fetchSupabaseData();
-    activeDataSource = "SUPABASE";
-    console.info("EduLab Analytics data source: SUPABASE");
-
-    setupNavigation();
-    setupFilters();
-
-    renderPage("overview");
-  } catch (error) {
-    activeDataSource = "supabase-error";
-    console.error(
-      "SUPABASE FETCH FAILED: dashboard tidak menerima data terbaru dari Supabase.",
-      error
-    );
-    console.warn(
-      "EduLab Analytics akan mencoba data_funnel.json sebagai fallback. Data fallback mungkin tidak sama dengan database."
-    );
-
+  analyticsDataFetchPromise = (async function () {
     try {
-      app.innerHTML = `
-        <section class="loading-state">
-          <h2>Loading data...</h2>
-          <p>Supabase belum tersedia. Menggunakan fallback data_funnel.json.</p>
-        </section>
-      `;
+      appData = await fetchSupabaseData();
+      activeDataSource = "SUPABASE";
+      console.info("EduLab Analytics data source: SUPABASE");
+      return appData;
+    } catch (error) {
+      activeDataSource = "supabase-error";
+      console.error(
+        "SUPABASE FETCH FAILED: dashboard tidak menerima data terbaru dari Supabase.",
+        error
+      );
+      console.warn(
+        "EduLab Analytics akan mencoba data_funnel.json sebagai fallback. Data fallback mungkin tidak sama dengan database."
+      );
 
       const fallbackData = await fetchJsonFallbackData();
 
@@ -596,14 +694,30 @@ async function fetchEduFunnelData() {
       appData = fallbackData;
       activeDataSource = "json-fallback";
       console.warn("EduLab Analytics data source: JSON FALLBACK", fallbackData);
-      setupNavigation();
-      setupFilters();
-      renderPage("overview");
-      return;
-    } catch (fallbackError) {
-      console.error("Gagal mengambil fallback data:", fallbackError);
+      return appData;
+    } finally {
+      analyticsDataFetchPromise = null;
     }
+  })();
 
+  return analyticsDataFetchPromise;
+}
+
+async function fetchEduFunnelData(targetPage = "overview") {
+  try {
+    app.innerHTML = `
+      <section class="loading-state">
+        <h2>Loading data...</h2>
+        <p>Sedang mengambil data dashboard dari Supabase.</p>
+      </section>
+    `;
+
+    await ensureAnalyticsDataLoaded();
+    setupNavigation();
+    setupFilters();
+    renderPage(targetPage);
+  } catch (error) {
+    console.error("Gagal mengambil data analytics:", error);
     app.innerHTML = `
       <section class="empty-state">
         <h2>Data gagal dimuat</h2>
@@ -614,13 +728,22 @@ async function fetchEduFunnelData() {
 }
 
 /* ================= NAVIGATION ================= */
+function navigateToDashboardPage(page) {
+  if (ANALYTICS_PAGES.includes(page) && currentUserRole !== "admin") {
+    page = "home";
+  }
+
+  setActiveMenu(page);
+  renderPage(page);
+  window.scrollTo(0, 0);
+}
+
 function setupNavigation() {
   const menuItems = document.querySelectorAll(".menu-item");
 
   menuItems.forEach(function (item) {
     item.onclick = function () {
-      setActiveMenu(item.dataset.page);
-      renderPage(item.dataset.page);
+      navigateToDashboardPage(item.dataset.page);
     };
   });
 }
@@ -1450,6 +1573,11 @@ function renderEmptyState() {
 
 /* ================= PAGE RENDER ================= */
 function renderPage(page) {
+  if (ANALYTICS_PAGES.includes(page) && currentUserRole !== "admin") {
+    page = "home";
+    setActiveMenu("home");
+  }
+
   currentPage = page;
 
   if (monthlyChart) {
@@ -1457,14 +1585,761 @@ function renderPage(page) {
     monthlyChart = null;
   }
 
-  if (page === "overview") renderOverview();
-  if (page === "channel") renderChannelAnalysis();
-  if (page === "funnel") renderFunnelDepth();
-  if (page === "table") renderDataTable();
-  // Bimbel context: terminologi disesuaikan (Diterima = siswa yang diterima bimbel)
+  const isAnalyticsPage = ANALYTICS_PAGES.includes(page) && currentUserRole === "admin";
+  if (analyticsFilterGroup) {
+    analyticsFilterGroup.classList.toggle("hidden", !isAnalyticsPage);
+  }
 
-  runDashboardAnimations();
-  setupReportExport();
+  if (isAnalyticsPage && !appData) {
+    fetchEduFunnelData(page);
+    return;
+  }
+
+  if (page === "home") renderHomeDashboard();
+  if (page === "about") renderAboutScholarship();
+  if (page === "registration") renderScholarshipRegistration();
+  if (page === "faq") renderScholarshipFAQ();
+
+  if (isAnalyticsPage) {
+    if (page === "overview") renderOverview();
+    if (page === "channel") renderChannelAnalysis();
+    if (page === "funnel") renderFunnelDepth();
+    if (page === "table") renderDataTable();
+    // Bimbel context: terminologi disesuaikan (Diterima = siswa yang diterima bimbel)
+
+    runDashboardAnimations();
+    setupReportExport();
+  }
+}
+
+/* ================= HOME DASHBOARD (SETELAH LOGIN) ================= */
+function renderHomeDashboard() {
+  const displayName = escapeHtml(getCurrentUserDisplayName());
+  const roleLabel = currentUserRole === "admin" ? "Administrator" : "Calon Peserta Beasiswa";
+
+  app.innerHTML = `
+    <div class="sch-stack">
+      <section class="page-title">
+        <p>HOME DASHBOARD • ${roleLabel.toUpperCase()}</p>
+        <h1>Selamat Datang, ${displayName}</h1>
+        <span>Portal resmi pendaftaran dan seleksi <strong>Beasiswa EduLab 2026</strong> untuk mahasiswa perguruan tinggi.</span>
+      </section>
+
+      <section class="summary">
+        <div class="summary-card">
+          <h3>Program Aktif</h3>
+          <p>Beasiswa EduLab 2026</p>
+        </div>
+
+        <div class="summary-card">
+          <h3>Sasaran Peserta</h3>
+          <p>Mahasiswa PT</p>
+        </div>
+
+        <div class="summary-card">
+          <h3>Status Program</h3>
+          <p>Draft</p>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="wl-glass-card">
+          <div class="wl-card-top">
+            <span class="wl-tag">Ringkasan Program</span>
+            <span class="badge draft">Status Konfigurasi: Draft</span>
+          </div>
+          <h3>Tentang Beasiswa EduLab 2026</h3>
+          <p>
+            <strong>Beasiswa EduLab 2026</strong> merupakan program dukungan pendidikan bagi mahasiswa
+            perguruan tinggi yang menyeleksi peserta secara objektif berdasarkan kondisi ekonomi
+            (40%), prestasi akademik (30%), prestasi nonakademik (15%), dan motivasi belajar (15%).
+          </p>
+          <p>
+            Melalui dashboard ini, Anda dapat mempelajari rincian persyaratan pada menu
+            <strong>Tentang Beasiswa</strong>, mengisi formulir aplikasi beserta kelengkapan dokumen pada menu
+            <strong>Pendaftaran</strong>, serta membaca panduan lengkap pada menu <strong>FAQ</strong>.
+          </p>
+
+          <div class="wl-actions" style="margin-top: 22px;">
+            <button type="button" class="wl-btn-primary" data-nav-target="registration">
+              Mulai Pendaftaran Beasiswa &rarr;
+            </button>
+            <button type="button" class="wl-btn-secondary" data-nav-target="about">
+              Pelajari Tentang Beasiswa
+            </button>
+            <button type="button" class="wl-btn-ghost" data-nav-target="faq">
+              Lihat FAQ
+            </button>
+          </div>
+        </article>
+
+        <aside class="wl-glass-card">
+          <div class="wl-card-top">
+            <span class="wl-tag">Informasi Penting &amp; Pengumuman</span>
+          </div>
+          <h3>Pemberitahuan Sistem</h3>
+          <ul class="wl-check-list">
+            <li>
+              <strong>Status Pembukaan Program:</strong> Konfigurasi Beasiswa EduLab 2026 pada database saat ini berstatus <code>draft</code>. Jadwal resmi dan kuota mengacu pada ketetapan panitia.
+            </li>
+            <li>
+              <strong>Persiapan Berkas:</strong> Siapkan pindaian KTP, Kartu Keluarga (KK), Bukti Penghasilan Orang Tua/Wali, Transkrip/Nilai Akademik, serta Sertifikat Prestasi (opsional).
+            </li>
+            <li>
+              <strong>Kerahasiaan Hasil Seleksi:</strong> Pengumuman hasil akhir hanya ditampilkan pada akun masing-masing peserta yang berhak setelah dipublikasikan oleh admin.
+            </li>
+          </ul>
+        </aside>
+      </section>
+    </div>
+  `;
+
+  app.querySelectorAll("[data-nav-target]").forEach(function (button) {
+    button.onclick = function () {
+      navigateToDashboardPage(button.dataset.navTarget);
+    };
+  });
+}
+
+/* ================= TENTANG BEASISWA (GABUNGAN 1 HALAMAN) ================= */
+function renderAboutScholarship() {
+  app.innerHTML = `
+    <div class="sch-stack">
+      <section class="page-title">
+        <p>INFORMASI LENGKAP PROGRAM</p>
+        <h1>Tentang Beasiswa EduLab 2026</h1>
+        <span>Seluruh informasi deskripsi program, benefit, persyaratan peserta, dokumen persyaratan, kriteria penilaian, dan timeline seleksi dalam satu halaman terpadu.</span>
+      </section>
+
+      <nav class="sch-anchor-bar" aria-label="Sub-navigasi Tentang Beasiswa">
+        <a href="#subDeskripsi">Deskripsi Program</a>
+        <a href="#subBenefit">Benefit Program</a>
+        <a href="#subPersyaratan">Persyaratan Peserta</a>
+        <a href="#subDokumen">Dokumen Persyaratan</a>
+        <a href="#subKriteria">Kriteria Penilaian</a>
+        <a href="#subTimeline">Timeline Seleksi</a>
+      </nav>
+
+      <!-- 1. DESKRIPSI BEASISWA EDULAB 2026 -->
+      <section id="subDeskripsi" class="wl-section" aria-labelledby="aboutDescTitle">
+        <div class="wl-section-header">
+          <p class="wl-eyebrow">01 • DESKRIPSI PROGRAM</p>
+          <h2 id="aboutDescTitle">Deskripsi Beasiswa EduLab 2026</h2>
+          <span>Program beasiswa utama (singleton program) yang dikelola secara terpusat melalui platform EduLab.</span>
+        </div>
+
+        <div class="wl-grid-2">
+          <article class="wl-glass-card">
+            <div class="wl-card-top">
+              <span class="wl-tag">Identitas Program</span>
+              <span class="badge draft">Status: Draft</span>
+            </div>
+            <h3>Beasiswa EduLab 2026</h3>
+            <p>
+              <strong>Beasiswa EduLab 2026</strong> dirancang untuk mendukung mahasiswa perguruan tinggi
+              agar dapat fokus mengembangkan potensi akademik maupun nonakademik. Seluruh proses mulai
+              dari pengisian formulir aplikasi, pengunggahan dokumen persyaratan, verifikasi, penilaian,
+              hingga pengumuman hasil seleksi dilakukan secara daring di portal ini.
+            </p>
+            <ul class="wl-meta-list">
+              <li><span>Nama Program:</span> <strong>Beasiswa EduLab 2026</strong></li>
+              <li><span>Sasaran Peserta:</span> <strong>Mahasiswa Perguruan Tinggi</strong></li>
+              <li><span>Kuota Penerima:</span> <strong>[Placeholder — Menunggu ketetapan resmi panitia]</strong></li>
+              <li><span>Jadwal &amp; Periode:</span> <strong>Tahun 2026 [Placeholder — Tanggal resmi belum ditentukan]</strong></li>
+            </ul>
+          </article>
+
+          <article class="wl-glass-card">
+            <div class="wl-card-top">
+              <span class="wl-tag">Alur Status Aplikasi</span>
+              <span class="wl-tag-subtle">7 Status Resmi</span>
+            </div>
+            <h3>Tahapan Status Pendaftaran</h3>
+            <p>
+              Setiap aplikasi pendaftaran melewati tahapan status terstruktur berikut di dalam sistem:
+            </p>
+            <div class="wl-status-pills" aria-label="Tahapan status pendaftaran">
+              <span class="wl-status-step">1. Draft</span>
+              <span class="wl-status-step">2. Submitted</span>
+              <span class="wl-status-step">3. Under Review</span>
+              <span class="wl-status-step">4. Revision Required</span>
+              <span class="wl-status-step">5. Verified</span>
+              <span class="wl-status-step">6. Selected / Rejected</span>
+            </div>
+            <p class="wl-note">
+              Hasil akhir seleksi hanya dapat diakses oleh pengguna terautentikasi yang berhak setelah
+              panitia mempublikasikan pengumuman resmi.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. BENEFIT PROGRAM -->
+      <section id="subBenefit" class="wl-section" aria-labelledby="aboutBenefitTitle">
+        <div class="wl-section-header">
+          <p class="wl-eyebrow">02 • MANFAAT BEASISWA</p>
+          <h2 id="aboutBenefitTitle">Benefit Program</h2>
+          <span>Komponen manfaat bagi penerima terpilih Beasiswa EduLab 2026.</span>
+        </div>
+
+        <div class="wl-placeholder-banner">
+          <strong>Catatan Informasi Resmi:</strong> Rincian nominal bantuan biaya pendidikan, durasi semester, dan skema pendampingan sedang dalam tahap finalisasi (status program: <code>draft</code>). Bagian bertanda <em>[Placeholder]</em> akan diperbarui sesuai ketetapan resmi penyelenggara.
+        </div>
+
+        <div class="wl-grid-3">
+          <article class="wl-glass-card">
+            <span class="wl-tag">Benefit 01</span>
+            <h3>Dukungan Biaya Pendidikan</h3>
+            <p>Bantuan dana pendidikan bagi mahasiswa penerima Beasiswa EduLab 2026.</p>
+            <div class="wl-placeholder-box">
+              [Placeholder — Nominal, skema penyaluran, dan jumlah semester yang ditanggung belum ditentukan]
+            </div>
+          </article>
+
+          <article class="wl-glass-card">
+            <span class="wl-tag">Benefit 02</span>
+            <h3>Pengembangan Kapasitas Akademik</h3>
+            <p>Fasilitas pendukung untuk menunjang capaian akademik dan motivasi belajar penerima beasiswa.</p>
+            <div class="wl-placeholder-box">
+              [Placeholder — Rincian program pembinaan atau kurikulum pendamping belum ditentukan]
+            </div>
+          </article>
+
+          <article class="wl-glass-card">
+            <span class="wl-tag">Benefit 03</span>
+            <h3>Jejaring &amp; Evaluasi Berkala</h3>
+            <p>Pemantauan perkembangan studi dan komunitas penerima Beasiswa EduLab 2026.</p>
+            <div class="wl-placeholder-box">
+              [Placeholder — Ketentuan kewajiban penerima dan jadwal evaluasi berkala belum ditentukan]
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. PERSYARATAN PESERTA & 4. DOKUMEN PERSYARATAN -->
+      <section id="subPersyaratan" class="wl-section" aria-labelledby="aboutSyaratTitle">
+        <div class="wl-section-header">
+          <p class="wl-eyebrow">03 &amp; 04 • KUALIFIKASI &amp; BERKAS</p>
+          <h2 id="aboutSyaratTitle">Persyaratan Peserta &amp; Dokumen Persyaratan</h2>
+          <span>Ketentuan umum peserta, parameter administratif, serta daftar dokumen yang wajib disiapkan.</span>
+        </div>
+
+        <div class="wl-grid-2">
+          <article class="wl-glass-card">
+            <div class="wl-card-top">
+              <span class="wl-tag">Persyaratan Peserta</span>
+            </div>
+            <h3>Ketentuan Umum &amp; Parameter Khusus</h3>
+            <ul class="wl-check-list">
+              <li>Merupakan <strong>Mahasiswa Perguruan Tinggi</strong> sesuai sasaran program Beasiswa EduLab 2026.</li>
+              <li>Melengkapi biodata pribadi, informasi kontak, data pendidikan, dan kondisi ekonomi keluarga secara benar.</li>
+              <li>Mengisi riwayat prestasi, esai motivasi belajar, tujuan pendidikan, dan rencana pemanfaatan beasiswa.</li>
+              <li>Mengunggah seluruh dokumen persyaratan wajib yang ditentukan.</li>
+            </ul>
+            <ul class="wl-meta-list">
+              <li><span>Batas Semester / Jenjang:</span> <strong>[Placeholder — Menunggu ketetapan resmi]</strong></li>
+              <li><span>Standar IPK Minimum:</span> <strong>[Placeholder — Menunggu ketetapan resmi]</strong></li>
+              <li><span>Batas Penghasilan Orang Tua/Wali:</span> <strong>[Placeholder — Menunggu ketetapan resmi]</strong></li>
+            </ul>
+          </article>
+
+          <article id="subDokumen" class="wl-glass-card">
+            <div class="wl-card-top">
+              <span class="wl-tag">Dokumen Persyaratan</span>
+              <span class="wl-tag-subtle">5 Kategori Berkas</span>
+            </div>
+            <h3>Dokumen yang Diperlukan</h3>
+            <ul class="wl-doc-list">
+              <li>
+                <div class="wl-doc-badge">Wajib</div>
+                <div>
+                  <strong>Kartu Tanda Penduduk (KTP)</strong>
+                  <span>Identitas resmi calon peserta beasiswa.</span>
+                </div>
+              </li>
+              <li>
+                <div class="wl-doc-badge">Wajib</div>
+                <div>
+                  <strong>Kartu Keluarga (KK)</strong>
+                  <span>Dokumen susunan dan tanggungan anggota keluarga.</span>
+                </div>
+              </li>
+              <li>
+                <div class="wl-doc-badge">Wajib</div>
+                <div>
+                  <strong>Bukti Penghasilan Orang Tua / Wali</strong>
+                  <span>Slip gaji, surat keterangan penghasilan, atau dokumen pendukung kondisi ekonomi.</span>
+                </div>
+              </li>
+              <li>
+                <div class="wl-doc-badge">Wajib</div>
+                <div>
+                  <strong>Transkrip atau Nilai Akademik</strong>
+                  <span>Dokumen resmi pencapaian nilai akademik di perguruan tinggi.</span>
+                </div>
+              </li>
+              <li>
+                <div class="wl-doc-badge optional">Opsional</div>
+                <div>
+                  <strong>Sertifikat Prestasi</strong>
+                  <span>Bukti pendukung prestasi akademik maupun nonakademik (jika tersedia).</span>
+                </div>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. KRITERIA PENILAIAN -->
+      <section id="subKriteria" class="wl-section" aria-labelledby="aboutKriteriaTitle">
+        <div class="wl-section-header">
+          <p class="wl-eyebrow">05 • KOMPOSISI SKORING RESMI</p>
+          <h2 id="aboutKriteriaTitle">Kriteria Penilaian Seleksi</h2>
+          <span>Bobot evaluasi mengacu langsung pada konfigurasi kriteria seleksi Beasiswa EduLab 2026 di database.</span>
+        </div>
+
+        <div class="wl-criteria-grid">
+          <article class="wl-glass-card wl-criteria-card">
+            <div class="wl-criteria-head">
+              <span class="wl-tag">Kriteria 01</span>
+              <strong class="wl-criteria-weight">40%</strong>
+            </div>
+            <h3>Kondisi Ekonomi</h3>
+            <p>Evaluasi tingkat kebutuhan finansial berdasarkan data ekonomi keluarga, Kartu Keluarga, dan bukti penghasilan orang tua/wali.</p>
+            <div class="bar-bg" aria-hidden="true">
+              <div class="bar-fill" style="width: 40%"></div>
+            </div>
+          </article>
+
+          <article class="wl-glass-card wl-criteria-card">
+            <div class="wl-criteria-head">
+              <span class="wl-tag">Kriteria 02</span>
+              <strong class="wl-criteria-weight">30%</strong>
+            </div>
+            <h3>Prestasi Akademik</h3>
+            <p>Evaluasi capaian akademik mahasiswa berdasarkan transkrip nilai akademik dan riwayat prestasi akademik.</p>
+            <div class="bar-bg" aria-hidden="true">
+              <div class="bar-fill" style="width: 30%"></div>
+            </div>
+          </article>
+
+          <article class="wl-glass-card wl-criteria-card">
+            <div class="wl-criteria-head">
+              <span class="wl-tag">Kriteria 03</span>
+              <strong class="wl-criteria-weight">15%</strong>
+            </div>
+            <h3>Prestasi Nonakademik</h3>
+            <p>Evaluasi keaktifan organisasi, kepemimpinan, kompetisi, atau kontribusi nonakademik beserta sertifikat pendukung.</p>
+            <div class="bar-bg" aria-hidden="true">
+              <div class="bar-fill" style="width: 15%"></div>
+            </div>
+          </article>
+
+          <article class="wl-glass-card wl-criteria-card">
+            <div class="wl-criteria-head">
+              <span class="wl-tag">Kriteria 04</span>
+              <strong class="wl-criteria-weight">15%</strong>
+            </div>
+            <h3>Motivasi Belajar</h3>
+            <p>Evaluasi kualitas esai motivasi belajar, kejelasan tujuan pendidikan, dan rencana pemanfaatan beasiswa.</p>
+            <div class="bar-bg" aria-hidden="true">
+              <div class="bar-fill" style="width: 15%"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. TIMELINE PENDAFTARAN DAN SELEKSI -->
+      <section id="subTimeline" class="wl-section" aria-labelledby="aboutTimelineTitle">
+        <div class="wl-section-header">
+          <p class="wl-eyebrow">06 • JADWAL PELAKSANAAN</p>
+          <h2 id="aboutTimelineTitle">Timeline Pendaftaran dan Seleksi</h2>
+          <span>Tahapan seleksi mengikuti alur status aplikasi Beasiswa EduLab 2026. Tanggal pelaksanaan memakai placeholder hingga jadwal resmi diterbitkan.</span>
+        </div>
+
+        <div class="wl-timeline">
+          <div class="wl-timeline-item">
+            <div class="wl-timeline-marker">01</div>
+            <div class="wl-glass-card wl-timeline-card">
+              <div class="wl-card-top">
+                <span class="wl-tag">Tahap 1 — Registrasi &amp; Pengiriman Aplikasi</span>
+                <span class="wl-date-placeholder">[Tanggal: Placeholder / Belum Ditentukan]</span>
+              </div>
+              <h3>Pengisian Formulir Pendaftaran &amp; Unggah Dokumen</h3>
+              <p>Peserta mengisi formulir pendaftaran (status <code>draft</code>), melengkapi dokumen persyaratan, dan mengirimkan pendaftaran (status <code>submitted</code>).</p>
+            </div>
+          </div>
+
+          <div class="wl-timeline-item">
+            <div class="wl-timeline-marker">02</div>
+            <div class="wl-glass-card wl-timeline-card">
+              <div class="wl-card-top">
+                <span class="wl-tag">Tahap 2 — Pemeriksaan &amp; Revisi Berkas</span>
+                <span class="wl-date-placeholder">[Tanggal: Placeholder / Belum Ditentukan]</span>
+              </div>
+              <h3>Verifikasi Administrasi &amp; Dokumen</h3>
+              <p>Admin memeriksa biodata dan dokumen (<code>under_review</code>), memberikan catatan apabila perlu perbaikan (<code>revision_required</code>), hingga berkas dinyatakan terverifikasi (<code>verified</code>).</p>
+            </div>
+          </div>
+
+          <div class="wl-timeline-item">
+            <div class="wl-timeline-marker">03</div>
+            <div class="wl-glass-card wl-timeline-card">
+              <div class="wl-card-top">
+                <span class="wl-tag">Tahap 3 — Evaluasi &amp; Skoring</span>
+                <span class="wl-date-placeholder">[Tanggal: Placeholder / Belum Ditentukan]</span>
+              </div>
+              <h3>Penilaian Berbobot 4 Kriteria</h3>
+              <p>Penilaian terstruktur pada aspek Kondisi Ekonomi (40%), Prestasi Akademik (30%), Prestasi Nonakademik (15%), dan Motivasi Belajar (15%).</p>
+            </div>
+          </div>
+
+          <div class="wl-timeline-item">
+            <div class="wl-timeline-marker">04</div>
+            <div class="wl-glass-card wl-timeline-card">
+              <div class="wl-card-top">
+                <span class="wl-tag">Tahap 4 — Penetapan &amp; Publikasi</span>
+                <span class="wl-date-placeholder">[Tanggal: Placeholder / Belum Ditentukan]</span>
+              </div>
+              <h3>Pengumuman Hasil Seleksi</h3>
+              <p>Penetapan hasil akhir (<code>selected</code> / <code>rejected</code>) dan publikasi hasil seleksi kepada peserta yang berhak.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wl-glass-card wl-cta-card">
+        <div class="wl-cta-content">
+          <p class="wl-eyebrow">LANJUTKAN PENDAFTARAN</p>
+          <h2>Sudah Memahami Seluruh Ketentuan Program?</h2>
+          <p>Silakan buka halaman Pendaftaran untuk mulai melengkapi formulir aplikasi dan dokumen persyaratan Beasiswa EduLab 2026.</p>
+        </div>
+        <div class="wl-actions">
+          <button type="button" class="wl-btn-primary" data-nav-target="registration">
+            Buka Formulir Pendaftaran &rarr;
+          </button>
+        </div>
+      </section>
+    </div>
+  `;
+
+  app.querySelectorAll("[data-nav-target]").forEach(function (button) {
+    button.onclick = function () {
+      navigateToDashboardPage(button.dataset.navTarget);
+    };
+  });
+}
+
+/* ================= PENDAFTARAN BEASISWA ================= */
+function renderScholarshipRegistration() {
+  const userEmail = currentUser && currentUser.email ? escapeHtml(currentUser.email) : "";
+  const userName = escapeHtml(getCurrentUserDisplayName());
+
+  app.innerHTML = `
+    <div class="sch-stack">
+      <section class="page-title">
+        <p>FORMULIR APLIKASI PESERTA</p>
+        <h1>Pendaftaran Beasiswa EduLab 2026</h1>
+        <span>Lengkapi seluruh bagian formulir dan dokumen persyaratan di bawah ini dengan data yang benar dan dapat dipertanggungjawabkan.</span>
+      </section>
+
+      <div class="wl-placeholder-banner">
+        <strong>Status Integrasi Penyimpanan Formulir &amp; Dokumen:</strong> Antarmuka formulir pendaftaran dan unggah dokumen di bawah ini telah disiapkan sesuai struktur Beasiswa EduLab 2026. Integrasi pengiriman langsung ke tabel <code>applications</code>, <code>applicant_details</code>, <code>application_documents</code>, dan bucket <strong>Supabase Storage</strong> akan diaktifkan pada fase integrasi data berikutnya (saat ini data belum dikirim ke server).
+      </div>
+
+      <form id="scholarshipRegistrationForm" class="sch-stack">
+        <!-- 1. DATA PRIBADI DAN KONTAK -->
+        <section class="wl-glass-card">
+          <div class="wl-card-top">
+            <span class="wl-tag">Bagian 01</span>
+            <span class="wl-tag-subtle">Biodata &amp; Kontak</span>
+          </div>
+          <h3>Data Pribadi dan Kontak</h3>
+          <div class="sch-form-grid">
+            <div class="sch-field">
+              <label for="regFullName">Nama Lengkap (Sesuai KTP)</label>
+              <input type="text" id="regFullName" value="${userName}" placeholder="Masukkan nama lengkap" required />
+            </div>
+            <div class="sch-field">
+              <label for="regNik">Nomor Induk Kependudukan (NIK)</label>
+              <input type="text" id="regNik" maxlength="16" placeholder="16 digit NIK KTP" required />
+            </div>
+            <div class="sch-field">
+              <label for="regBirthPlaceDate">Tempat, Tanggal Lahir</label>
+              <input type="text" id="regBirthPlaceDate" placeholder="Contoh: Bandung, 12 Mei 2005" required />
+            </div>
+            <div class="sch-field">
+              <label for="regPhone">Nomor Telepon / WhatsApp Aktif</label>
+              <input type="tel" id="regPhone" placeholder="08xxxxxxxxxx" required />
+            </div>
+            <div class="sch-field">
+              <label for="regEmailReadonly">Alamat Email Akun</label>
+              <input type="email" id="regEmailReadonly" value="${userEmail}" placeholder="nama@email.com" readonly />
+            </div>
+            <div class="sch-field">
+              <label for="regCity">Kota / Kabupaten Domisili</label>
+              <input type="text" id="regCity" placeholder="Masukkan kota/kabupaten domisili" required />
+            </div>
+            <div class="sch-field full">
+              <label for="regAddress">Alamat Lengkap Domisili</label>
+              <textarea id="regAddress" placeholder="Tulis alamat lengkap sesuai tempat tinggal saat ini" required></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. INFORMASI PENDIDIKAN -->
+        <section class="wl-glass-card">
+          <div class="wl-card-top">
+            <span class="wl-tag">Bagian 02</span>
+            <span class="wl-tag-subtle">Akademik Perguruan Tinggi</span>
+          </div>
+          <h3>Informasi Pendidikan</h3>
+          <div class="sch-form-grid">
+            <div class="sch-field">
+              <label for="regUniversity">Nama Perguruan Tinggi</label>
+              <input type="text" id="regUniversity" placeholder="Masukkan nama universitas / institut / politeknik" required />
+            </div>
+            <div class="sch-field">
+              <label for="regFacultyMajor">Fakultas / Program Studi</label>
+              <input type="text" id="regFacultyMajor" placeholder="Contoh: Fakultas Teknik / Informatika" required />
+            </div>
+            <div class="sch-field">
+              <label for="regNim">Nomor Induk Mahasiswa (NIM / NPM)</label>
+              <input type="text" id="regNim" placeholder="Masukkan NIM / NPM" required />
+            </div>
+            <div class="sch-field">
+              <label for="regSemester">Semester Saat Ini</label>
+              <input type="number" id="regSemester" min="1" max="14" placeholder="Contoh: 3" required />
+            </div>
+            <div class="sch-field">
+              <label for="regGpa">Indeks Prestasi Kumulatif (IPK Terakhir)</label>
+              <input type="number" id="regGpa" min="0" max="4" step="0.01" placeholder="Contoh: 3.65" required />
+            </div>
+            <div class="sch-field">
+              <label for="regDegreeLevel">Jenjang Pendidikan</label>
+              <select id="regDegreeLevel" required>
+                <option value="">Pilih Jenjang</option>
+                <option value="D3">Diploma (D3)</option>
+                <option value="D4">Sarjana Terapan (D4)</option>
+                <option value="S1">Sarjana (S1)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. KONDISI EKONOMI KELUARGA -->
+        <section class="wl-glass-card">
+          <div class="wl-card-top">
+            <span class="wl-tag">Bagian 03</span>
+            <span class="wl-tag-subtle">Bobot Penilaian: 40%</span>
+          </div>
+          <h3>Kondisi Ekonomi Keluarga</h3>
+          <div class="sch-form-grid">
+            <div class="sch-field">
+              <label for="regParentName">Nama Orang Tua / Wali</label>
+              <input type="text" id="regParentName" placeholder="Nama ayah / ibu / wali" required />
+            </div>
+            <div class="sch-field">
+              <label for="regParentJob">Pekerjaan Orang Tua / Wali</label>
+              <input type="text" id="regParentJob" placeholder="Masukkan pekerjaan utama" required />
+            </div>
+            <div class="sch-field">
+              <label for="regParentIncome">Total Penghasilan Gabungan Orang Tua / Wali per Bulan (Rp)</label>
+              <input type="number" id="regParentIncome" min="0" step="50000" placeholder="Contoh: 2500000" required />
+            </div>
+            <div class="sch-field">
+              <label for="regDependents">Jumlah Tanggungan Keluarga (Orang)</label>
+              <input type="number" id="regDependents" min="1" max="20" placeholder="Contoh: 4" required />
+            </div>
+            <div class="sch-field full">
+              <label for="regEconomicDesc">Penjelasan Singkat Kondisi Ekonomi Keluarga</label>
+              <textarea id="regEconomicDesc" placeholder="Jelaskan kondisi ekonomi keluarga yang perlu dipertimbangkan oleh tim penyeleksi" required></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PRESTASI AKADEMIK DAN NONAKADEMIK -->
+        <section class="wl-glass-card">
+          <div class="wl-card-top">
+            <span class="wl-tag">Bagian 04</span>
+            <span class="wl-tag-subtle">Bobot Penilaian: Akademik 30% &amp; Nonakademik 15%</span>
+          </div>
+          <h3>Prestasi Akademik dan Nonakademik</h3>
+          <div class="sch-form-grid">
+            <div class="sch-field full">
+              <label for="regAcademicAch">Riwayat Prestasi / Pencapaian Akademik</label>
+              <textarea id="regAcademicAch" placeholder="Tuliskan pencapaian akademik, publikasi, kejuaraan ilmiah, atau perolehan nilai unggulan selama studi"></textarea>
+            </div>
+            <div class="sch-field full">
+              <label for="regNonAcademicAch">Riwayat Prestasi Nonakademik &amp; Pengalaman Organisasi</label>
+              <textarea id="regNonAcademicAch" placeholder="Tuliskan pengalaman organisasi, kepemimpinan, kegiatan sosial, atau kejuaraan nonakademik beserta tingkat dan tahunnya"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. ESAI MOTIVASI, TUJUAN PENDIDIKAN & RENCANA PEMANFAATAN -->
+        <section class="wl-glass-card">
+          <div class="wl-card-top">
+            <span class="wl-tag">Bagian 05</span>
+            <span class="wl-tag-subtle">Bobot Penilaian: Motivasi Belajar 15%</span>
+          </div>
+          <h3>Esai Motivasi, Tujuan Pendidikan &amp; Rencana Pemanfaatan Beasiswa</h3>
+          <div class="sch-form-grid">
+            <div class="sch-field full">
+              <label for="regMotivationEssay">Esai Motivasi Belajar</label>
+              <textarea id="regMotivationEssay" placeholder="Uraikan motivasi belajar Anda dan alasan mengajukan Beasiswa EduLab 2026" required></textarea>
+            </div>
+            <div class="sch-field full">
+              <label for="regEducationGoal">Tujuan Pendidikan &amp; Rencana Karier</label>
+              <textarea id="regEducationGoal" placeholder="Jelaskan target akademik dan kontribusi yang ingin Anda capai setelah lulus" required></textarea>
+            </div>
+            <div class="sch-field full">
+              <label for="regScholarshipPlan">Rencana Pemanfaatan Beasiswa</label>
+              <textarea id="regScholarshipPlan" placeholder="Jelaskan rencana alokasi dan pemanfaatan dukungan Beasiswa EduLab 2026 untuk menunjang studi Anda" required></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. KELENGKAPAN DOKUMEN PERSYARATAN -->
+        <section class="wl-glass-card">
+          <div class="wl-card-top">
+            <span class="wl-tag">Bagian 06</span>
+            <span class="wl-tag-subtle">Unggah 5 Berkas Persyaratan</span>
+          </div>
+          <h3>Kelengkapan Dokumen Persyaratan</h3>
+          <p>Pilih berkas digital dalam format PDF, JPG, atau PNG yang jelas dan terbaca.</p>
+
+          <div class="wl-doc-list">
+            <div class="sch-doc-upload-row">
+              <div>
+                <span class="wl-doc-badge">Wajib</span>
+                <strong style="margin-top:6px;">1. Kartu Tanda Penduduk (KTP)</strong>
+                <span>Format PDF/JPG/PNG</span>
+              </div>
+              <input type="file" id="docKtp" accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+
+            <div class="sch-doc-upload-row">
+              <div>
+                <span class="wl-doc-badge">Wajib</span>
+                <strong style="margin-top:6px;">2. Kartu Keluarga (KK)</strong>
+                <span>Format PDF/JPG/PNG</span>
+              </div>
+              <input type="file" id="docKk" accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+
+            <div class="sch-doc-upload-row">
+              <div>
+                <span class="wl-doc-badge">Wajib</span>
+                <strong style="margin-top:6px;">3. Bukti Penghasilan Orang Tua / Wali</strong>
+                <span>Slip gaji atau surat keterangan penghasilan (PDF/JPG/PNG)</span>
+              </div>
+              <input type="file" id="docIncome" accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+
+            <div class="sch-doc-upload-row">
+              <div>
+                <span class="wl-doc-badge">Wajib</span>
+                <strong style="margin-top:6px;">4. Transkrip atau Nilai Akademik</strong>
+                <span>Transkrip resmi perguruan tinggi (PDF/JPG/PNG)</span>
+              </div>
+              <input type="file" id="docTranscript" accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+
+            <div class="sch-doc-upload-row">
+              <div>
+                <span class="wl-doc-badge optional">Opsional</span>
+                <strong style="margin-top:6px;">5. Sertifikat Prestasi (Jika Tersedia)</strong>
+                <span>Sertifikat pendukung prestasi akademik/nonakademik (PDF/JPG/PNG)</span>
+              </div>
+              <input type="file" id="docCertificate" accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+          </div>
+
+          <div id="registrationFeedback" class="wl-note hidden" style="margin-top: 18px;"></div>
+
+          <div class="wl-actions" style="margin-top: 22px;">
+            <button type="submit" class="wl-btn-primary">
+              Simpan / Kirim Pendaftaran
+            </button>
+            <button type="button" class="wl-btn-secondary" id="saveDraftBtn">
+              Simpan sebagai Draft
+            </button>
+          </div>
+        </section>
+      </form>
+    </div>
+  `;
+
+  const regForm = document.getElementById("scholarshipRegistrationForm");
+  const feedbackBox = document.getElementById("registrationFeedback");
+  const saveDraftBtn = document.getElementById("saveDraftBtn");
+
+  function showPendingIntegrationNotice(actionLabel) {
+    if (!feedbackBox) return;
+    feedbackBox.classList.remove("hidden");
+    feedbackBox.textContent =
+      actionLabel +
+      ": Antarmuka formulir telah divalidasi di sisi klien. Penyimpanan ke tabel Supabase (applications, applicant_details, application_documents) dan Supabase Storage Bucket belum diaktifkan pada fase ini sehingga belum ada data yang diklaim tersimpan di server.";
+  }
+
+  if (regForm) {
+    regForm.onsubmit = function (event) {
+      event.preventDefault();
+      showPendingIntegrationNotice("Pengiriman Pendaftaran");
+    };
+  }
+
+  if (saveDraftBtn) {
+    saveDraftBtn.onclick = function () {
+      showPendingIntegrationNotice("Simpan Draft");
+    };
+  }
+}
+
+/* ================= FAQ BEASISWA ================= */
+function renderScholarshipFAQ() {
+  app.innerHTML = `
+    <div class="sch-stack">
+      <section class="page-title">
+        <p>PUSAT INFORMASI &amp; BANTUAN</p>
+        <h1>Frequently Asked Questions (FAQ)</h1>
+        <span>Pertanyaan umum mengenai persyaratan, proses pendaftaran, dokumen persyaratan, tahapan seleksi, dan pengumuman hasil seleksi Beasiswa EduLab 2026.</span>
+      </section>
+
+      <div class="wl-faq-list">
+        <details class="wl-glass-card wl-faq-item" open>
+          <summary>1. Apa itu Beasiswa EduLab 2026 dan siapa sasaran pesertanya?</summary>
+          <p>Beasiswa EduLab 2026 adalah program beasiswa utama pada platform EduLab yang ditujukan bagi mahasiswa perguruan tinggi. Parameter batas semester, IPK minimum, maupun kuota penerima mengacu pada ketetapan resmi panitia yang tercantum di halaman <strong>Tentang Beasiswa</strong>.</p>
+        </details>
+
+        <details class="wl-glass-card wl-faq-item">
+          <summary>2. Apa saja persyaratan pendaftaran yang harus dipenuhi?</summary>
+          <p>Calon peserta wajib terdaftar sebagai mahasiswa perguruan tinggi, memiliki akun pada portal EduLab, mengisi seluruh bagian formulir pendaftaran (biodata, pendidikan, kondisi ekonomi keluarga, prestasi, dan esai motivasi), serta melampirkan dokumen persyaratan yang diwajibkan.</p>
+        </details>
+
+        <details class="wl-glass-card wl-faq-item">
+          <summary>3. Bagaimana alur proses pendaftaran di platform ini?</summary>
+          <p>Setelah login dan masuk ke <strong>Home Dashboard</strong>, buka menu <strong>Tentang Beasiswa</strong> untuk mempelajari ketentuan program, kemudian buka menu <strong>Pendaftaran</strong> untuk mengisi formulir aplikasi beserta kelengkapan dokumen persyaratan.</p>
+        </details>
+
+        <details class="wl-glass-card wl-faq-item">
+          <summary>4. Dokumen persyaratan apa saja yang wajib diunggah?</summary>
+          <p>Terdapat 4 dokumen wajib: (1) Kartu Tanda Penduduk (KTP), (2) Kartu Keluarga (KK), (3) Bukti Penghasilan Orang Tua/Wali, dan (4) Transkrip atau Nilai Akademik. Dokumen ke-5 yaitu Sertifikat Prestasi bersifat opsional apabila Anda memiliki bukti prestasi akademik atau nonakademik.</p>
+        </details>
+
+        <details class="wl-glass-card wl-faq-item">
+          <summary>5. Bagaimana tahapan seleksi dan komposisi penilaian dilakukan?</summary>
+          <p>Aplikasi melewati tahapan status <code>draft</code> &rarr; <code>submitted</code> &rarr; <code>under_review</code> (atau <code>revision_required</code> jika ada dokumen yang harus diperbaiki) &rarr; <code>verified</code>. Berkas yang terverifikasi dinilai berdasarkan 4 kriteria resmi: <strong>Kondisi Ekonomi (40%)</strong>, <strong>Prestasi Akademik (30%)</strong>, <strong>Prestasi Nonakademik (15%)</strong>, dan <strong>Motivasi Belajar (15%)</strong>.</p>
+        </details>
+
+        <details class="wl-glass-card wl-faq-item">
+          <summary>6. Bagaimana cara melihat pengumuman hasil seleksi?</summary>
+          <p>Pengumuman hasil akhir (<code>selected</code> atau <code>rejected</code>) bersifat privat dan hanya dapat diakses oleh masing-masing peserta yang sudah login setelah admin secara resmi mempublikasikan hasil seleksi.</p>
+        </details>
+      </div>
+    </div>
+  `;
 }
 
 /* ================= HELPERS ================= */
@@ -2249,5 +3124,5 @@ window.addEventListener("load", async function () {
     console.error("Gagal mengecek session Supabase:", error);
   }
 
-  showRegisterPage();
+  showLandingPage();
 });

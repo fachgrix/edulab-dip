@@ -1,7 +1,14 @@
+/* =========================================
+   EDULAB WELCOME PAGE & SCHOLARSHIP MODULES — landing.css
+   Modern Academic Professional × Modern EdTech
+========================================= */
+
+html {
+  scroll-behavior: smooth;
+}
 
 /* =========================================
-   EDULAB LANDING PAGE
-   Terpisah dari style.css
+   WELCOME PAGE (BEFORE LOGIN)
 ========================================= */
 
 #landingPage {
@@ -11,40 +18,22 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-
   background:
-    radial-gradient(
-      ellipse at 78% 35%,
-      rgba(76, 82, 255, 0.25),
-      transparent 38%
-    ),
-    radial-gradient(
-      ellipse at 25% 75%,
-      rgba(180, 72, 210, 0.18),
-      transparent 42%
-    ),
-    linear-gradient(
-      125deg,
-      #111214 0%,
-      #25172f 48%,
-      #11172f 100%
-    );
-
-  color: #fff;
+    radial-gradient(ellipse at 78% 18%, rgba(117, 100, 181, 0.14), transparent 44%),
+    radial-gradient(ellipse at 18% 82%, rgba(34, 184, 207, 0.10), transparent 44%),
+    linear-gradient(140deg, #101C35 0%, #162646 54%, #263B61 100%);
+  color: #FFFFFF;
 }
 
-/* MAIN HERO */
-
 .wl-main {
-  width: min(1180px, calc(100% - 80px));
+  width: min(1160px, calc(100% - 80px));
   flex: 1;
   margin: 0 auto;
-  padding: 70px 0 55px;
-
+  padding: 64px 0 48px;
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: 1.08fr 0.92fr;
   align-items: center;
-  gap: 45px;
+  gap: 48px;
 }
 
 /* BRAND */
@@ -53,136 +42,155 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  margin-bottom: 35px;
+  margin-bottom: 30px;
 }
 
 .wl-brand-mark {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  font-size: 16px;
-  font-weight: 900;
-  color: #fff;
-
-  background: linear-gradient(135deg, #4f8cff, #965aff);
-  box-shadow: 0 8px 25px rgba(111, 83, 255, 0.35);
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--edulab-blue, #263B61);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 14px rgba(10, 18, 36, 0.22);
 }
 
 .wl-brand-name {
-  font-size: 21px;
-  font-weight: 800;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 20px;
+  font-weight: 700;
   line-height: 1.2;
+  color: #FFFFFF;
 }
 
 .wl-brand-name small {
   display: block;
-  margin-top: 4px;
-  color: rgba(230, 229, 255, 0.65);
-  font-size: 12px;
+  margin-top: 3px;
+  color: rgba(233, 234, 244, 0.76);
+  font-family: var(--font-body, "Anek Latin", sans-serif);
+  font-size: 12.5px;
   font-weight: 500;
 }
 
-/* CONTENT */
+/* HERO CONTENT */
 
 .wl-content {
-  max-width: 590px;
+  max-width: 580px;
 }
 
 .wl-headline {
-  max-width: 600px;
-  margin-bottom: 22px;
-
-  font-size: clamp(38px, 4.5vw, 60px);
-  line-height: 1.12;
-  letter-spacing: -1.8px;
-  font-weight: 900;
-
-  background: linear-gradient(
-    100deg,
-    #ffffff 15%,
-    #d7c9ff 65%,
-    #9cbdff 100%
-  );
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  max-width: 590px;
+  margin-bottom: 18px;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.18;
+  letter-spacing: -0.7px;
+  font-weight: 700;
+  color: #FFFFFF;
 }
 
 .wl-desc {
-  max-width: 510px;
-  margin-bottom: 32px;
-
-  color: rgba(230, 229, 255, 0.72);
+  max-width: 530px;
+  margin-bottom: 30px;
+  color: rgba(233, 234, 244, 0.84);
   font-size: 16px;
-  line-height: 1.8;
+  line-height: 1.72;
 }
 
-/* BUTTONS */
+/* BUTTONS (WELCOME PAGE & DASHBOARD REUSE) */
 
 .wl-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px;
 }
 
-.wl-actions button {
-  min-height: 49px;
-  padding: 0 27px;
-
-  border-radius: 11px;
+.wl-actions button,
+.wl-btn-ghost {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 9px;
   cursor: pointer;
-
+  font-family: var(--font-heading, "Rubik", sans-serif);
   font-size: 14px;
-  font-weight: 800;
-
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    background 0.2s ease;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+/* Primary button: Academic Blue */
 .wl-btn-primary {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-
-  background: linear-gradient(
-    100deg,
-    #4f8cff,
-    #7957ff 58%,
-    #a94ff0
-  );
-
-  box-shadow: 0 8px 25px rgba(91, 72, 255, 0.3);
+  border: 1px solid var(--edulab-blue, #263B61);
+  color: #FFFFFF;
+  background: var(--edulab-blue, #263B61);
+  box-shadow: 0 2px 8px rgba(16, 28, 53, 0.14);
 }
 
-.wl-btn-secondary {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-  background: rgba(255, 255, 255, 0.07);
-
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+#landingPage .wl-btn-primary {
+  background: var(--accent-cyan, #22B8CF);
+  border-color: var(--accent-cyan, #22B8CF);
+  color: #101C35;
 }
 
-.wl-actions button:hover {
-  transform: translateY(-3px);
+#landingPage .wl-btn-primary:hover {
+  background: #1CA6BC;
+  border-color: #1CA6BC;
+  color: #101C35;
 }
 
 .wl-btn-primary:hover {
-  box-shadow: 0 12px 30px rgba(117, 72, 255, 0.42);
-  filter: brightness(1.08);
+  background: var(--edulab-blue-hover, #1D2E4D);
+  border-color: var(--edulab-blue-hover, #1D2E4D);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(16, 28, 53, 0.18);
+}
+
+/* Secondary button: Neutral surface */
+.wl-btn-secondary {
+  border: 1px solid var(--border-strong, #D5DBE6);
+  color: var(--edulab-navy, #101C35);
+  background: var(--surface-white, #FFFFFF);
 }
 
 .wl-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.35);
+  background: var(--accent-lavender, #E9EAF4);
+  border-color: #C2C9DC;
+  transform: translateY(-1px);
+}
+
+#landingPage .wl-btn-secondary {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+#landingPage .wl-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+/* Ghost button: Soft Violet / Lavender accent */
+.wl-btn-ghost {
+  border: 1px solid rgba(117, 100, 181, 0.30);
+  color: var(--edulab-blue, #263B61);
+  background: var(--accent-lavender, #E9EAF4);
+}
+
+.wl-btn-ghost:hover {
+  background: #DDDFF0;
+  border-color: var(--accent-violet, #7564B5);
+  color: var(--edulab-navy, #101C35);
+  transform: translateY(-1px);
 }
 
 /* ILLUSTRATION */
@@ -198,45 +206,674 @@
 .wl-illustration {
   display: block;
   width: 100%;
-  max-width: 480px;
+  max-width: 440px;
   height: auto;
-
-  filter: drop-shadow(
-    0 15px 35px rgba(101, 67, 255, 0.18)
-  );
-
-  animation: wl-float 5s ease-in-out infinite;
+  padding: 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 
-@keyframes wl-float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-12px);
-  }
-}
-
-/* FOOTER */
+/* WELCOME FOOTER */
 
 .wl-footer {
   width: 100%;
   padding: 20px;
   text-align: center;
-
-  color: rgba(220, 215, 245, 0.48);
-  font-size: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(233, 234, 244, 0.66);
+  font-size: 12.5px;
 }
 
-/* TABLET */
+/* =========================================
+   SIDEBAR MENU GROUPS & HEADER ROLE PILL
+========================================= */
+
+.menu-section {
+  margin-bottom: 22px;
+}
+
+.menu-group-label {
+  display: block;
+  padding: 0 12px;
+  margin-bottom: 8px;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: rgba(233, 234, 244, 0.56);
+  text-transform: uppercase;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--edulab-blue, #263B61);
+  background: var(--accent-lavender, #E9EAF4);
+  border: 1px solid rgba(117, 100, 181, 0.25);
+}
+
+.role-pill.admin {
+  color: #101C35;
+  background: rgba(34, 184, 207, 0.16);
+  border-color: rgba(34, 184, 207, 0.42);
+}
+
+/* =========================================
+   EDITORIAL SCHOLARSHIP PAGES
+   (Home, Tentang Beasiswa, Pendaftaran, FAQ)
+========================================= */
+
+.sch-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.sch-anchor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface-white, #FFFFFF);
+  border: 1px solid var(--border-gray, #E7EAF0);
+  box-shadow: 0 2px 8px rgba(16, 28, 53, 0.04);
+}
+
+.sch-anchor-bar a {
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--edulab-blue, #263B61);
+  text-decoration: none;
+  background: var(--bg-offwhite, #F7F8FC);
+  border: 1px solid var(--border-gray, #E7EAF0);
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.sch-anchor-bar a:hover {
+  color: #FFFFFF;
+  background: var(--edulab-blue, #263B61);
+  border-color: var(--edulab-blue, #263B61);
+}
+
+.wl-section {
+  scroll-margin-top: 86px;
+}
+
+.wl-section-header {
+  max-width: 740px;
+  margin-bottom: 18px;
+}
+
+.wl-eyebrow {
+  color: var(--accent-violet, #7564B5);
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.wl-section-header h2 {
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 6px;
+  color: var(--edulab-navy, #101C35);
+}
+
+.wl-section-header span {
+  display: block;
+  color: var(--text-muted, #667085);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* CARDS & GRIDS */
+
+.wl-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.wl-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.wl-glass-card {
+  background: var(--surface-white, #FFFFFF);
+  border: 1px solid var(--border-gray, #E7EAF0);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(16, 28, 53, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wl-glass-card:hover {
+  border-color: var(--border-strong, #D5DBE6);
+  box-shadow: 0 6px 20px rgba(16, 28, 53, 0.07);
+}
+
+.wl-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.wl-tag {
+  display: inline-block;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--edulab-blue, #263B61);
+  background: var(--accent-lavender, #E9EAF4);
+  border: 1px solid rgba(117, 100, 181, 0.22);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.wl-tag-subtle {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted, #667085);
+}
+
+.wl-glass-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--edulab-navy, #101C35);
+}
+
+.wl-glass-card p {
+  color: var(--text-secondary, #344054);
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.wl-glass-card code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--edulab-blue, #263B61);
+  background: var(--accent-lavender, #E9EAF4);
+}
+
+/* LISTS & STATUS STEPS */
+
+.wl-meta-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-gray, #E7EAF0);
+}
+
+.wl-meta-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 13.5px;
+}
+
+.wl-meta-list li span {
+  color: var(--text-muted, #667085);
+  flex-shrink: 0;
+}
+
+.wl-meta-list li strong {
+  color: var(--edulab-navy, #101C35);
+  font-weight: 600;
+  text-align: right;
+}
+
+.wl-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.wl-status-step {
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--edulab-blue, #263B61);
+  background: var(--bg-offwhite, #F7F8FC);
+  border: 1px solid var(--border-strong, #D5DBE6);
+}
+
+.wl-note {
+  margin-bottom: 0 !important;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #F0F9FB;
+  border: 1px solid rgba(34, 184, 207, 0.28);
+  border-left: 3px solid var(--accent-cyan, #22B8CF);
+  color: var(--edulab-navy, #101C35) !important;
+  font-size: 13px !important;
+}
+
+.wl-check-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wl-check-list li {
+  position: relative;
+  padding-left: 22px;
+  color: var(--text-secondary, #344054);
+  font-size: 13.8px;
+  line-height: 1.6;
+}
+
+.wl-check-list li strong {
+  color: var(--edulab-navy, #101C35);
+}
+
+.wl-check-list li::before {
+  content: "•";
+  position: absolute;
+  left: 4px;
+  top: -1px;
+  color: var(--accent-violet, #7564B5);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* DOCUMENT LIST */
+
+.wl-doc-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wl-doc-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-offwhite, #F7F8FC);
+  border: 1px solid var(--border-gray, #E7EAF0);
+}
+
+.wl-doc-badge {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  color: #067647;
+  background: #ECFDF3;
+  border: 1px solid #ABEFC6;
+}
+
+.wl-doc-badge.optional {
+  color: var(--edulab-blue, #263B61);
+  background: var(--accent-lavender, #E9EAF4);
+  border-color: rgba(117, 100, 181, 0.25);
+}
+
+.wl-doc-list li strong {
+  display: block;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 13.8px;
+  font-weight: 600;
+  color: var(--edulab-navy, #101C35);
+  margin-bottom: 2px;
+}
+
+.wl-doc-list li span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted, #667085);
+}
+
+/* PLACEHOLDER BANNERS & BOXES */
+
+.wl-placeholder-banner {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #FFFAEB;
+  border: 1px solid #FEDF89;
+  border-left: 4px solid #F79009;
+  color: #7A2E0E;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.wl-placeholder-banner code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(181, 71, 8, 0.10);
+  color: #7A2E0E;
+}
+
+.wl-placeholder-box {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: var(--bg-offwhite, #F7F8FC);
+  border: 1px dashed #B9C0D4;
+  color: var(--text-muted, #667085);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* TIMELINE */
+
+.wl-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wl-timeline-item {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.wl-timeline-marker {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-weight: 700;
+  font-size: 14px;
+  color: #FFFFFF;
+  background: var(--edulab-blue, #263B61);
+  border: 1px solid rgba(16, 28, 53, 0.12);
+}
+
+.wl-timeline-card p {
+  margin-bottom: 0;
+}
+
+.wl-date-placeholder {
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #B54708;
+  background: #FFFAEB;
+  border: 1px solid #FEDF89;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* CRITERIA CARDS */
+
+.wl-criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.wl-criteria-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.wl-criteria-weight {
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--edulab-blue, #263B61);
+}
+
+/* FAQ ACCORDION */
+
+.wl-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wl-faq-item {
+  padding: 18px 22px;
+}
+
+.wl-faq-item summary {
+  cursor: pointer;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--edulab-navy, #101C35);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wl-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.wl-faq-item summary::after {
+  content: "+";
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-lavender, #E9EAF4);
+  color: var(--edulab-blue, #263B61);
+  font-size: 17px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.wl-faq-item[open] summary::after {
+  content: "−";
+  background: var(--edulab-blue, #263B61);
+  color: #FFFFFF;
+}
+
+.wl-faq-item p {
+  margin-top: 12px;
+  margin-bottom: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-gray, #E7EAF0);
+  color: var(--text-secondary, #344054);
+}
+
+/* =========================================
+   PENDAFTARAN FORM STYLES
+========================================= */
+
+.sch-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.sch-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sch-field.full {
+  grid-column: 1 / -1;
+}
+
+.sch-field label {
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary, #344054);
+}
+
+.sch-field input,
+.sch-field select,
+.sch-field textarea {
+  width: 100%;
+  border: 1px solid var(--border-strong, #D5DBE6);
+  outline: none;
+  border-radius: 8px;
+  padding: 10px 13px;
+  color: var(--text-primary, #101C35);
+  background: var(--surface-white, #FFFFFF);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sch-field input[readonly] {
+  background: var(--bg-offwhite, #F7F8FC);
+  color: var(--text-muted, #667085);
+}
+
+.sch-field input::placeholder,
+.sch-field textarea::placeholder {
+  color: #98A2B3;
+}
+
+.sch-field select option {
+  background: var(--surface-white, #FFFFFF);
+  color: var(--text-primary, #101C35);
+}
+
+.sch-field textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.sch-field input:focus,
+.sch-field select:focus,
+.sch-field textarea:focus {
+  border-color: var(--edulab-blue, #263B61);
+  box-shadow: 0 0 0 3px rgba(38, 59, 97, 0.12);
+}
+
+.sch-doc-upload-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: var(--bg-offwhite, #F7F8FC);
+  border: 1px solid var(--border-gray, #E7EAF0);
+}
+
+.sch-doc-upload-row strong {
+  display: block;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 13.8px;
+  color: var(--edulab-navy, #101C35);
+}
+
+.sch-doc-upload-row span {
+  font-size: 12.5px;
+  color: var(--text-muted, #667085);
+}
+
+.sch-doc-upload-row input[type="file"] {
+  font-size: 12.5px;
+  color: var(--text-secondary, #344054);
+  max-width: 260px;
+}
+
+/* CTA BANNER */
+
+.wl-cta-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  background: linear-gradient(135deg, #F3F4FA 0%, #E9EAF4 100%);
+  border: 1px solid #D4D7EA;
+}
+
+.wl-cta-content {
+  max-width: 640px;
+}
+
+.wl-cta-content h2 {
+  font-size: clamp(20px, 2.2vw, 24px);
+  color: var(--edulab-navy, #101C35);
+  margin-bottom: 6px;
+}
+
+.wl-cta-content p {
+  margin-bottom: 0;
+  color: var(--text-secondary, #344054);
+}
+
+/* =========================================
+   RESPONSIVE — TABLET & MOBILE
+========================================= */
+
+@media (max-width: 1024px) {
+  .wl-criteria-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wl-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
 
 @media (max-width: 900px) {
+  #landingPage {
+    overflow-y: auto;
+  }
+
   .wl-main {
     width: min(100% - 48px, 680px);
     grid-template-columns: 1fr;
-    gap: 25px;
-    padding: 55px 0 35px;
+    gap: 28px;
+    padding: 48px 0 32px;
   }
 
   .wl-content {
@@ -246,7 +883,7 @@
 
   .wl-brand {
     justify-content: center;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
   }
 
   .wl-headline,
@@ -260,21 +897,24 @@
   }
 
   .wl-visual {
-    max-width: 400px;
+    max-width: 390px;
     margin: 0 auto;
   }
 
   .wl-illustration {
-    max-width: 380px;
+    max-width: 370px;
+  }
+
+  .wl-grid-2,
+  .sch-form-grid {
+    grid-template-columns: 1fr;
   }
 }
-
-/* MOBILE */
 
 @media (max-width: 520px) {
   .wl-main {
     width: calc(100% - 36px);
-    padding: 38px 0 25px;
+    padding: 36px 0 24px;
     gap: 20px;
   }
 
@@ -284,19 +924,18 @@
   }
 
   .wl-brand-name {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .wl-headline {
-    font-size: clamp(34px, 9vw, 43px);
-    letter-spacing: -1.2px;
-    line-height: 1.15;
+    font-size: clamp(28px, 7.8vw, 36px);
+    line-height: 1.2;
   }
 
   .wl-desc {
-    font-size: 14px;
-    line-height: 1.7;
-    margin-bottom: 25px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    margin-bottom: 24px;
   }
 
   .wl-actions {
@@ -304,12 +943,27 @@
     width: 100%;
   }
 
-  .wl-actions button {
+  .wl-actions button,
+  .wl-btn-ghost {
     width: 100%;
   }
 
+  .wl-criteria-grid,
+  .wl-timeline-item {
+    grid-template-columns: 1fr;
+  }
+
+  .wl-meta-list li {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .wl-meta-list li strong {
+    text-align: left;
+  }
+
   .wl-visual {
-    max-width: 310px;
+    max-width: 290px;
   }
 
   .wl-illustration {
@@ -321,14 +975,14 @@
   }
 }
 
-/* REDUCE MOTION */
-
 @media (prefers-reduced-motion: reduce) {
-  .wl-illustration {
-    animation: none;
+  html {
+    scroll-behavior: auto;
   }
 
-  .wl-actions button {
+  .wl-actions button,
+  .wl-btn-ghost,
+  .wl-glass-card {
     transition: none;
   }
 }

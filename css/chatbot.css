@@ -1,48 +1,433 @@
-/* EduLab AI Assistant — dashboard widget */
-.edulab-chatbot { --chat-accent: #7867ff; --chat-accent-2: #19c9e8; position: fixed; right: 26px; bottom: 24px; z-index: 1200; color: #f8f8ff; font-family: inherit; }
-.edulab-chat-toggle { display:flex; align-items:center; gap:10px; border:1px solid rgba(255,255,255,.24); border-radius:999px; padding:12px 18px 12px 13px; color:#fff; background:linear-gradient(120deg,#6554e8,#8c4fd4 65%,#3a9bdc); box-shadow:0 12px 36px rgba(30,18,78,.38), inset 0 1px 0 rgba(255,255,255,.25); cursor:pointer; font-weight:700; transition:transform .2s ease, box-shadow .2s ease; }
-.edulab-chat-toggle:hover { transform:translateY(-2px); box-shadow:0 16px 40px rgba(30,18,78,.48); }
-.edulab-chat-toggle-icon { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.18); font-size:20px; }
-.edulab-chat-panel { position:absolute; right:0; bottom:68px; width:min(390px,calc(100vw - 32px)); height:min(590px,calc(100dvh - 120px)); min-height:390px; display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(255,255,255,.2); border-radius:22px; background:linear-gradient(145deg,rgba(24,22,43,.97),rgba(17,25,48,.97)); box-shadow:0 24px 80px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.1); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); }
-.edulab-chat-panel[hidden] { display:none; }
-.edulab-chat-header { display:flex; align-items:center; justify-content:space-between; padding:17px 18px; border-bottom:1px solid rgba(255,255,255,.1); background:linear-gradient(110deg,rgba(119,91,255,.18),rgba(0,212,255,.07)); }
-.edulab-chat-brand { display:flex; align-items:center; gap:11px; }
-.edulab-chat-avatar,.edulab-chat-welcome-icon { display:grid; place-items:center; flex:none; width:39px; height:39px; border-radius:13px; color:#fff; font-size:21px; background:linear-gradient(135deg,#7965ff,#16b9dc); box-shadow:0 5px 18px rgba(104,89,255,.3); }
-.edulab-chat-brand strong { display:block; font-size:14px; letter-spacing:.2px; }
-.edulab-chat-brand span { display:flex; align-items:center; gap:6px; margin-top:4px; color:#b9bdd4; font-size:11px; }
-.edulab-chat-brand span i { width:7px; height:7px; border-radius:50%; background:#39d98a; box-shadow:0 0 9px #39d98a; }
-.edulab-chat-header-actions { display:flex; gap:7px; }
-.edulab-chat-header-actions button { width:31px; height:31px; border:1px solid rgba(255,255,255,.13); border-radius:9px; color:#e8e8f5; background:rgba(255,255,255,.07); cursor:pointer; font-size:19px; }
-.edulab-chat-messages { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:13px; padding:18px 15px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.2) transparent; }
-.edulab-chat-welcome { margin:auto 0; text-align:center; color:#f5f4ff; padding:12px 8px; }
-.edulab-chat-welcome-icon { margin:0 auto 13px; width:48px; height:48px; border-radius:16px; font-size:25px; }
-.edulab-chat-welcome strong { display:block; font-size:15px; }
-.edulab-chat-welcome p { max-width:285px; margin:8px auto 15px; color:#b9bdd4; font-size:12px; line-height:1.6; }
-.edulab-chat-suggestions { display:flex; justify-content:center; flex-wrap:wrap; gap:7px; }
-.edulab-chat-suggestions button { border:1px solid rgba(151,137,255,.35); border-radius:999px; padding:8px 11px; color:#dcd8ff; background:rgba(117,98,255,.1); cursor:pointer; font-size:11px; }
-.edulab-chat-message { display:flex; flex-direction:column; max-width:88%; gap:4px; }
-.edulab-chat-message.user { align-self:flex-end; align-items:flex-end; }
-.edulab-chat-message.assistant { align-self:flex-start; align-items:flex-start; }
-.edulab-chat-bubble { white-space:pre-wrap; overflow-wrap:anywhere; padding:11px 13px; border-radius:15px; font-size:13px; line-height:1.55; }
-.edulab-chat-message.user .edulab-chat-bubble { color:#fff; background:linear-gradient(135deg,#6554e8,#7650c8); border-bottom-right-radius:5px; }
-.edulab-chat-message.assistant .edulab-chat-bubble { color:#e9e9f7; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.08); border-bottom-left-radius:5px; }
-.edulab-chat-meta { color:#9298b2; font-size:10px; }
-.edulab-chat-status { min-height:18px; padding:0 16px; color:#aeb5d2; font-size:11px; }
-.edulab-chat-status.error { color:#ff9b9b; }
-.edulab-chat-form { display:flex; align-items:flex-end; gap:9px; margin:0 13px; padding:9px 9px 9px 13px; border:1px solid rgba(255,255,255,.15); border-radius:15px; background:rgba(255,255,255,.07); }
-.edulab-chat-form textarea { flex:1; min-width:0; max-height:100px; resize:none; border:0; outline:0; color:#fff; background:transparent; font:inherit; font-size:13px; line-height:1.5; }
-.edulab-chat-form textarea::placeholder { color:#9298b2; }
-.edulab-chat-form button { display:grid; place-items:center; flex:none; width:36px; height:36px; border:0; border-radius:11px; color:#fff; background:linear-gradient(135deg,#7160f5,#279fdb); cursor:pointer; }
-.edulab-chat-form button:disabled { opacity:.5; cursor:not-allowed; }
-.edulab-chat-form button svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.edulab-chat-disclaimer { padding:8px 12px 11px; color:#858ba6; text-align:center; font-size:9px; }
-.edulab-chat-typing { display:flex; gap:4px; padding:4px 2px; }
-.edulab-chat-typing i { width:5px; height:5px; border-radius:50%; background:#b9b2ff; animation:edulabTyping 1s infinite ease-in-out; }
-.edulab-chat-typing i:nth-child(2) { animation-delay:.15s; }.edulab-chat-typing i:nth-child(3) { animation-delay:.3s; }
-@keyframes edulabTyping { 0%,60%,100% { transform:translateY(0); opacity:.45; } 30% { transform:translateY(-4px); opacity:1; } }
-.sr-only { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
-@media (max-width:600px) {
-  .edulab-chatbot { right:14px; bottom:14px; }
-  .edulab-chat-toggle { padding:10px 14px 10px 10px; }
-  .edulab-chat-panel { position:fixed; right:8px; bottom:76px; width:calc(100vw - 16px); height:min(72dvh,620px); min-height:360px; border-radius:19px; }
+/* =========================================
+   EDULAB AI ASSISTANT — chatbot.css
+   Modern Academic Professional × Modern EdTech
+========================================= */
+
+.edulab-chatbot {
+  --chat-navy: #101C35;
+  --chat-blue: #263B61;
+  --chat-blue-hover: #1D2E4D;
+  --chat-violet: #7564B5;
+  --chat-lavender: #E9EAF4;
+  --chat-cyan: #22B8CF;
+  --chat-bg: #F7F8FC;
+  --chat-white: #FFFFFF;
+  --chat-border: #E7EAF0;
+  --chat-muted: #667085;
+
+  position: fixed;
+  right: 26px;
+  bottom: 24px;
+  z-index: 1200;
+  color: var(--chat-navy);
+  font-family: var(--font-body, "Anek Latin", "Inter", sans-serif);
+}
+
+/* Floating Toggle Button */
+.edulab-chat-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 11px 18px 11px 12px;
+  color: #FFFFFF;
+  background: var(--chat-blue);
+  box-shadow: 0 10px 26px rgba(16, 28, 53, 0.22);
+  cursor: pointer;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.edulab-chat-toggle:hover {
+  background: var(--chat-blue-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(16, 28, 53, 0.28);
+}
+
+.edulab-chat-toggle-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--chat-cyan);
+  font-size: 16px;
+}
+
+/* Chat Window Panel */
+.edulab-chat-panel {
+  position: absolute;
+  right: 0;
+  bottom: 64px;
+  width: min(390px, calc(100vw - 32px));
+  height: min(580px, calc(100dvh - 120px));
+  min-height: 390px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--chat-border);
+  border-radius: 16px;
+  background: var(--chat-white);
+  box-shadow: 0 20px 55px rgba(16, 28, 53, 0.20);
+}
+
+.edulab-chat-panel[hidden] {
+  display: none;
+}
+
+/* Header */
+.edulab-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px;
+  background: var(--chat-navy);
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.edulab-chat-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.edulab-chat-avatar,
+.edulab-chat-welcome-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: #FFFFFF;
+  font-size: 18px;
+  background: var(--chat-blue);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.edulab-chat-brand strong {
+  display: block;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.edulab-chat-brand span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  color: rgba(233, 234, 244, 0.78);
+  font-size: 11.5px;
+}
+
+.edulab-chat-brand span i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22C55E;
+}
+
+.edulab-chat-header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.edulab-chat-header-actions button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  font-size: 17px;
+  transition: background-color 0.15s ease;
+}
+
+.edulab-chat-header-actions button:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Conversation Area */
+.edulab-chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px;
+  background: var(--chat-bg);
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+
+.edulab-chat-welcome {
+  margin: auto 0;
+  text-align: center;
+  color: var(--chat-navy);
+  padding: 14px 10px;
+}
+
+.edulab-chat-welcome-icon {
+  margin: 0 auto 12px;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 21px;
+  background: var(--chat-lavender);
+  color: var(--chat-blue);
+  border: 1px solid rgba(117, 100, 181, 0.24);
+}
+
+.edulab-chat-welcome strong {
+  display: block;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--chat-navy);
+}
+
+.edulab-chat-welcome p {
+  max-width: 280px;
+  margin: 6px auto 14px;
+  color: var(--chat-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.edulab-chat-suggestions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.edulab-chat-suggestions button {
+  border: 1px solid rgba(117, 100, 181, 0.30);
+  border-radius: 999px;
+  padding: 7px 12px;
+  color: var(--chat-blue);
+  background: var(--chat-lavender);
+  cursor: pointer;
+  font-family: var(--font-heading, "Rubik", sans-serif);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.edulab-chat-suggestions button:hover {
+  background: var(--chat-blue);
+  border-color: var(--chat-blue);
+  color: #FFFFFF;
+}
+
+/* Message Bubbles */
+.edulab-chat-message {
+  display: flex;
+  flex-direction: column;
+  max-width: 86%;
+  gap: 4px;
+}
+
+.edulab-chat-message.user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.edulab-chat-message.assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.edulab-chat-bubble {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 10px 13px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.edulab-chat-message.user .edulab-chat-bubble {
+  color: #FFFFFF;
+  background: var(--chat-blue);
+  border-bottom-right-radius: 4px;
+}
+
+.edulab-chat-message.assistant .edulab-chat-bubble {
+  color: var(--chat-navy);
+  background: var(--chat-white);
+  border: 1px solid var(--chat-border);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 3px rgba(16, 28, 53, 0.04);
+}
+
+.edulab-chat-meta {
+  color: var(--chat-muted);
+  font-size: 10.5px;
+}
+
+/* Status & Input Form */
+.edulab-chat-status {
+  min-height: 18px;
+  padding: 2px 16px;
+  background: var(--chat-white);
+  color: var(--chat-muted);
+  font-size: 11.5px;
+}
+
+.edulab-chat-status.error {
+  color: #B42318;
+}
+
+.edulab-chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 4px 12px 0;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid #D5DBE6;
+  border-radius: 12px;
+  background: var(--chat-white);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.edulab-chat-form:focus-within {
+  border-color: var(--chat-blue);
+  box-shadow: 0 0 0 3px rgba(38, 59, 97, 0.12);
+}
+
+.edulab-chat-form textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 100px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  color: var(--chat-navy);
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.edulab-chat-form textarea::placeholder {
+  color: #98A2B3;
+}
+
+.edulab-chat-form button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  color: #FFFFFF;
+  background: var(--chat-blue);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.edulab-chat-form button:hover:not(:disabled) {
+  background: var(--chat-blue-hover);
+}
+
+.edulab-chat-form button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.edulab-chat-form button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.edulab-chat-disclaimer {
+  padding: 7px 12px 10px;
+  background: var(--chat-white);
+  color: var(--chat-muted);
+  text-align: center;
+  font-size: 10px;
+}
+
+/* Loading Typing Indicator */
+.edulab-chat-typing {
+  display: flex;
+  gap: 4px;
+  padding: 4px 2px;
+}
+
+.edulab-chat-typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--chat-violet);
+  animation: edulabTyping 1s infinite ease-in-out;
+}
+
+.edulab-chat-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.edulab-chat-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes edulabTyping {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Responsive Mobile Layout */
+@media (max-width: 600px) {
+  .edulab-chatbot {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  .edulab-chat-toggle {
+    padding: 10px 14px 10px 10px;
+  }
+
+  .edulab-chat-panel {
+    position: fixed;
+    right: 8px;
+    bottom: 72px;
+    width: calc(100vw - 16px);
+    height: min(72dvh, 600px);
+    min-height: 350px;
+    border-radius: 14px;
+  }
 }

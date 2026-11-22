@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduLab Bimbingan Belajar — Dashboard Penerimaan</title>
+  <title>EduLab — Portal Pendaftaran & Seleksi Beasiswa EduLab 2026</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@600;700;800&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
@@ -15,26 +19,27 @@
 </head>
 
 <body>
-  <!-- LANDING PAGE -->
+  <!-- LANDING PAGE / WELCOME PAGE (SEBELUM LOGIN) -->
   <section id="landingPage" class="landing-page" aria-labelledby="landingTitle">
     <main class="wl-main">
       <div class="wl-content">
-        <div class="wl-brand" aria-label="EduLab Bimbingan Belajar">
+        <div class="wl-brand" aria-label="EduLab — Beasiswa EduLab 2026">
           <div class="wl-brand-mark" aria-hidden="true">EL</div>
           <div class="wl-brand-name">
             EduLab
-            <small>Bimbingan Belajar</small>
+            <small>Portal Beasiswa EduLab 2026</small>
           </div>
         </div>
 
         <h1 id="landingTitle" class="wl-headline">
-          Temukan Potensi Terbaikmu Bersama EduLab
+          Selamat Datang di Portal Beasiswa EduLab 2026
         </h1>
 
         <p class="wl-desc">
-          Mulai perjalanan belajarmu bersama EduLab. Temukan program bimbingan
-          belajar yang mendukung perkembangan akademik dan membantu meraih
-          tujuan pendidikanmu.
+          Platform pendaftaran dan seleksi Beasiswa EduLab 2026 untuk mahasiswa
+          perguruan tinggi. Silakan masuk ke akun Anda atau daftar akun baru
+          untuk mengakses informasi program, mengisi formulir pendaftaran, dan
+          memantau status seleksi.
         </p>
 
         <div class="wl-actions">
@@ -43,7 +48,7 @@
             type="button"
             onclick="showPage('registerPage')"
           >
-            Daftar Sekarang
+            Daftar Akun
           </button>
 
           <button
@@ -63,7 +68,7 @@
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           role="img"
-          aria-label="Ilustrasi siswa sedang belajar"
+          aria-label="Ilustrasi mahasiswa peserta Beasiswa EduLab 2026"
         >
           <defs>
             <radialGradient id="landingBgGlow" cx="50%" cy="50%" r="50%">
@@ -156,13 +161,13 @@
     </main>
 
     <footer class="wl-footer">
-      &copy; 2026 EduLab Bimbingan Belajar
+      &copy; 2026 EduLab — Portal Pendaftaran &amp; Seleksi Beasiswa EduLab 2026
     </footer>
   </section>
 
   <!-- REGISTER PAGE -->
   <section id="registerPage" class="auth-page hidden" aria-labelledby="registerTitle">
-    <div class="auth-brand">Edu<span>Lab</span> <small>Bimbel</small></div>
+    <div class="auth-brand">Edu<span>Lab</span> <small>Beasiswa 2026</small></div>
 
     <div class="auth-wrapper">
       <div class="auth-card">
@@ -174,7 +179,7 @@
         </button>
 
         <h1 id="registerTitle">Selamat Datang di EduLab</h1>
-        <p>Buat akun untuk mengakses dashboard penerimaan bimbingan belajar EduLab.</p>
+        <p>Buat akun untuk mengakses portal pendaftaran Beasiswa EduLab 2026.</p>
 
         <form id="registerForm">
           <label for="registerName">Nama Lengkap</label>
@@ -199,12 +204,12 @@
       </div>
     </div>
 
-    <div class="auth-footer">&copy; 2025 EduLab Bimbingan Belajar</div>
+    <div class="auth-footer">&copy; 2026 EduLab — Portal Beasiswa EduLab 2026</div>
   </section>
 
   <!-- LOGIN PAGE -->
   <section id="loginPage" class="auth-page hidden" aria-labelledby="loginTitle">
-    <div class="auth-brand">Edu<span>Lab</span> <small>Bimbel</small></div>
+    <div class="auth-brand">Edu<span>Lab</span> <small>Beasiswa 2026</small></div>
 
     <div class="auth-wrapper">
       <div class="auth-card">
@@ -220,11 +225,11 @@
       </div>
 
         <h1 id="loginTitle">Selamat Datang Kembali</h1>
-        <p>Masuk untuk melanjutkan ke dashboard penerimaan bimbel EduLab.</p>
+        <p>Masuk untuk melanjutkan ke portal pendaftaran Beasiswa EduLab 2026.</p>
 
         <form id="loginForm">
           <label for="loginEmail">Alamat Email</label>
-          <input type="email" id="loginEmail" placeholder="admin@edulab.id" required />
+          <input type="email" id="loginEmail" placeholder="nama@email.com" required />
 
           <label for="loginPassword">Password</label>
           <input type="password" id="loginPassword" placeholder="********" required />
@@ -239,10 +244,10 @@
       </div>
     </div>
 
-    <div class="auth-footer">&copy; 2025 EduLab Bimbingan Belajar</div>
+    <div class="auth-footer">&copy; 2026 EduLab — Portal Beasiswa EduLab 2026</div>
   </section>
 
-  <!-- DASHBOARD PAGE -->
+  <!-- DASHBOARD PAGE (HOME DASHBOARD SETELAH LOGIN) -->
   <section id="dashboardPage" class="dashboard-page hidden">
     <button
         id="mobileNavToggle"
@@ -260,22 +265,30 @@
       <div class="sidebar-main">
         <div class="brand">
           <div class="logo logo-image">
-              <img
-                src="./ChatGPT Image 12 Nov 2026, 19_09_05.png"
-                alt="Logo EduLab"
-              />
-            </div>        
+            <img
+              src="./ChatGPT Image 12 Nov 2026, 19_09_05.png"
+              alt="Logo EduLab"
+            />
+          </div>
+          <div>
             <h2>EduLab</h2>
-            <p>Dashboard Penerimaan</p>
+            <p id="sidebarRoleLabel">Beasiswa EduLab 2026</p>
           </div>
         </div>
 
-        <nav class="menu">
-          <button type="button" class="menu-item active" data-page="overview">Ringkasan</button>
-          <button type="button" class="menu-item" data-page="channel">Analisis Channel</button>
-          <button type="button" class="menu-item" data-page="funnel">Funnel Penerimaan</button>
-          <button type="button" class="menu-item" data-page="table">Tabel Data</button>
-        </nav>
+        <div class="menu-section">
+          <span class="menu-group-label">MENU UTAMA</span>
+          <nav class="menu" aria-label="Menu Utama Beasiswa">
+            <button type="button" class="menu-item active" data-page="home">Home</button>
+            <button type="button" class="menu-item" data-page="about">Tentang Beasiswa</button>
+            <button type="button" class="menu-item" data-page="registration">Pendaftaran</button>
+            <button type="button" class="menu-item" data-page="faq">FAQ</button>
+          </nav>
+        </div>
+
+        <div id="adminAnalyticsMenuGroup" class="menu-section hidden" aria-hidden="true">
+          <!-- Kelompok menu Analytics lama: hanya dirender oleh JS jika role === 'admin' -->
+        </div>
       </div>
 
       <div class="sidebar-bottom">
@@ -285,7 +298,7 @@
 
     <main class="main-content">
       <header class="dashboard-header">
-        <div class="filter-group">
+        <div id="analyticsFilterGroup" class="filter-group hidden">
           <select id="channelFilter">
             <option value="all">Semua Channel</option>
             <option value="Google Ads">Google Ads</option>
@@ -302,6 +315,7 @@
         </div>
 
         <div class="header-actions">
+          <span id="headerRoleBadge" class="role-pill">Peserta</span>
           <div class="avatar" title="Profile">
             <svg class="avatar-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 21a8 8 0 0 0-16 0" />
@@ -420,12 +434,10 @@
       toggle.setAttribute("aria-expanded", String(isOpen));
     });
 
-    sidebar.querySelectorAll(".menu-item").forEach(function (item) {
-      item.addEventListener("click", function () {
-        if (window.innerWidth <= 768) {
-          closeMobileNav();
-        }
-      });
+    sidebar.addEventListener("click", function (event) {
+      if (event.target.closest(".menu-item") && window.innerWidth <= 768) {
+        closeMobileNav();
+      }
     });
   });
 </script>
