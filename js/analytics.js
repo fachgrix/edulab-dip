@@ -114,6 +114,7 @@
     [/(^|\.)youtube\.com$|(^|\.)youtu\.be$|youtube/, "YouTube", "social"],
     [/(^|\.)whatsapp\.com$|(^|\.)wa\.me$|^wa$|whatsapp/, "WhatsApp", "social"],
     [/(^|\.)linkedin\.com$|(^|\.)lnkd\.in$|linkedin/, "LinkedIn", "social"],
+    [/(^|\.)(chatgpt\.com|openai\.com|chat\.openai\.com)$|^chatgpt|^openai/, "ChatGPT", "referral"],
     [/(^|\.)(bing\.com|yahoo\.com|duckduckgo\.com|yandex\.[a-z]+)$/, "Search Lainnya", "organic"]
   ];
 

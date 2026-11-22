@@ -371,210 +371,62 @@
 
   </section>
 
-  <!-- APPLICANT DASHBOARD PAGE -->
-  <section id="applicantDashboardPage" class="applicant-dashboard-page hidden" aria-label="Dashboard Peserta">
-    <aside id="applicantSidebar" class="applicant-sidebar">
-      <div class="applicant-sidebar-main">
-        <div class="brand">
-          <div class="logo logo-image">
-            <img src="./ChatGPT Image 12 Nov 2026, 19_09_05.png" alt="Logo EduLab" />
-          </div>
-          <div>
-            <h2>EduLab</h2>
-            <p>Portal Beasiswa</p>
-          </div>
-        </div>
-
-        <nav class="menu" aria-label="Navigasi peserta">
-          <button type="button" class="menu-item active" data-appl-page="home">
-            <span class="appl-menu-icon" aria-hidden="true">⌂</span> Beranda
-          </button>
-          <button type="button" class="menu-item" data-appl-page="info">
-            <span class="appl-menu-icon" aria-hidden="true">ℹ</span> Info Beasiswa
-          </button>
-          <button type="button" class="menu-item" data-appl-page="profile">
-            <span class="appl-menu-icon" aria-hidden="true">◎</span> Profil Saya
-          </button>
-        </nav>
-      </div>
-
-      <div class="sidebar-bottom">
-        <button type="button" id="applicantLogoutButton">Keluar</button>
-      </div>
-    </aside>
-
-    <div class="applicant-body">
-      <!-- Mobile toggle -->
-      <button
-        id="applicantNavToggle"
-        class="mobile-nav-toggle"
-        type="button"
-        aria-label="Buka menu navigasi"
-        aria-controls="applicantSidebar"
-        aria-expanded="false"
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
-      <header class="dashboard-header applicant-header">
-        <div class="applicant-header-left">
-          <span class="applicant-header-title">Dashboard Peserta</span>
-        </div>
-        <div class="header-actions">
-          <span id="applicantUserEmail" class="applicant-user-email"></span>
-          <div class="avatar" title="Profil" aria-hidden="true">
-            <svg class="avatar-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 21a8 8 0 0 0-16 0" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
-        </div>
-      </header>
-
-      <main class="applicant-main" id="applicantContent">
-        <!-- Konten dirender oleh js/main.js -->
-      </main>
-    </div>
-
-    <!-- Chatbot (sama seperti dashboard admin) -->
-    <div id="applicantChatbot" class="edulab-chatbot" data-webhook-url="">
-      <button
-        id="applicantChatToggle"
-        class="edulab-chat-toggle"
-        type="button"
-        aria-label="Buka EduLab AI Assistant"
-        aria-expanded="false"
-        aria-controls="applicantChatPanel"
-      >
-        <span class="edulab-chat-toggle-icon" aria-hidden="true">✦</span>
-        <span class="edulab-chat-toggle-label">Tanya EduLab AI</span>
-      </button>
-
-      <section id="applicantChatPanel" class="edulab-chat-panel" aria-label="EduLab AI Assistant" hidden>
-        <header class="edulab-chat-header">
-          <div class="edulab-chat-brand">
-            <div class="edulab-chat-avatar" aria-hidden="true">✦</div>
-            <div>
-              <strong>EduLab AI</strong>
-              <span><i></i> Asisten beasiswa aktif</span>
-            </div>
-          </div>
-          <div class="edulab-chat-header-actions">
-            <button id="applicantChatNew" type="button" title="Percakapan baru" aria-label="Mulai percakapan baru">＋</button>
-            <button id="applicantChatClose" type="button" title="Tutup chat" aria-label="Tutup chatbot">×</button>
-          </div>
-        </header>
-
-        <div id="applicantChatMessages" class="edulab-chat-messages" role="log" aria-live="polite">
-          <div class="edulab-chat-welcome">
-            <div class="edulab-chat-welcome-icon">✦</div>
-            <strong>Halo! Ada yang bisa gw bantu?</strong>
-            <p>Tanya tentang beasiswa EduLab atau butuh bantuan pendaftaran.</p>
-            <div class="edulab-chat-suggestions">
-              <button type="button" data-chat-suggestion="Apa saja persyaratan beasiswa EduLab 2026?">Syarat beasiswa</button>
-              <button type="button" data-chat-suggestion="Bagaimana cara mendaftar beasiswa EduLab?">Cara mendaftar</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="applicantChatStatus" class="edulab-chat-status" aria-live="polite"></div>
-        <form id="applicantChatForm" class="edulab-chat-form">
-          <label class="sr-only" for="applicantChatInput">Tulis pertanyaan</label>
-          <textarea id="applicantChatInput" rows="1" maxlength="6000" placeholder="Tulis pertanyaan lo..." required></textarea>
-          <button id="applicantChatSend" type="submit" aria-label="Kirim pesan">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3-7-8-1Zm8 1 8-9"/></svg>
-          </button>
-        </form>
-        <p class="edulab-chat-disclaimer">EduLab AI dapat membuat kesalahan. Periksa informasi penting.</p>
-      </section>
-    </div>
-  </section>
-
   <script src="./js/data_funnel.js"></script>
   <script src="./js/main.js"></script>
   <script src="./js/chatbot.js"></script>
-  <script src="./js/analytics.js" defer></script>
 
   <script>
-  /* ============================================================
-   * PAGE SWITCHING — semua section terdaftar di sini
-   * ============================================================ */
-  var ALL_PAGE_IDS = [
-    "landingPage",
-    "registerPage",
-    "loginPage",
-    "dashboardPage",
-    "applicantDashboardPage"
-  ];
-
   function showPage(pageId) {
-    if (ALL_PAGE_IDS.indexOf(pageId) === -1) return;
+    var pageIds = [
+      "landingPage",
+      "registerPage",
+      "loginPage",
+      "dashboardPage"
+    ];
 
-    ALL_PAGE_IDS.forEach(function (id) {
+    if (pageIds.indexOf(pageId) === -1) return;
+
+    pageIds.forEach(function (id) {
       var page = document.getElementById(id);
-      if (page) page.classList.add("hidden");
+
+      if (page) {
+        page.classList.add("hidden");
+      }
     });
 
     var targetPage = document.getElementById(pageId);
+
     if (targetPage) {
       targetPage.classList.remove("hidden");
       window.scrollTo(0, 0);
     }
   }
-
-  /* ============================================================
-   * ADMIN DASHBOARD — mobile nav (sidebar drawer)
-   * ============================================================ */
   document.addEventListener("DOMContentLoaded", function () {
-    // --- Admin sidebar ---
-    var adminToggle = document.getElementById("mobileNavToggle");
-    var adminSidebar = document.getElementById("dashboardSidebar");
+    var toggle = document.getElementById("mobileNavToggle");
+    var sidebar = document.getElementById("dashboardSidebar");
 
-    if (adminToggle && adminSidebar) {
-      function closeAdminNav() {
-        adminSidebar.classList.remove("is-open");
-        document.body.classList.remove("nav-open");
-        adminToggle.setAttribute("aria-expanded", "false");
-      }
+    if (!toggle || !sidebar) return;
 
-      adminToggle.addEventListener("click", function () {
-        var isOpen = adminSidebar.classList.toggle("is-open");
-        document.body.classList.toggle("nav-open", isOpen);
-        adminToggle.setAttribute("aria-expanded", String(isOpen));
-      });
-
-      adminSidebar.querySelectorAll(".menu-item").forEach(function (item) {
-        item.addEventListener("click", function () {
-          if (window.innerWidth <= 768) closeAdminNav();
-        });
-      });
+    function closeMobileNav() {
+      sidebar.classList.remove("is-open");
+      document.body.classList.remove("nav-open");
+      toggle.setAttribute("aria-expanded", "false");
     }
 
-    // --- Applicant sidebar ---
-    var applToggle = document.getElementById("applicantNavToggle");
-    var applSidebar = document.getElementById("applicantSidebar");
+    toggle.addEventListener("click", function () {
+      var isOpen = sidebar.classList.toggle("is-open");
 
-    if (applToggle && applSidebar) {
-      function closeApplNav() {
-        applSidebar.classList.remove("is-open");
-        document.body.classList.remove("nav-open");
-        applToggle.setAttribute("aria-expanded", "false");
-      }
+      document.body.classList.toggle("nav-open", isOpen);
+      toggle.setAttribute("aria-expanded", String(isOpen));
+    });
 
-      applToggle.addEventListener("click", function () {
-        var isOpen = applSidebar.classList.toggle("is-open");
-        document.body.classList.toggle("nav-open", isOpen);
-        applToggle.setAttribute("aria-expanded", String(isOpen));
+    sidebar.querySelectorAll(".menu-item").forEach(function (item) {
+      item.addEventListener("click", function () {
+        if (window.innerWidth <= 768) {
+          closeMobileNav();
+        }
       });
-
-      applSidebar.querySelectorAll(".menu-item[data-appl-page]").forEach(function (item) {
-        item.addEventListener("click", function () {
-          if (window.innerWidth <= 768) closeApplNav();
-        });
-      });
-    }
+    });
   });
 </script>
 </body>
