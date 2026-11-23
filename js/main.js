@@ -1767,6 +1767,16 @@ function renderPage(page) {
     restoreRegistrationFormState();
   }
   if (page === "faq") renderScholarshipFAQ();
+  if (page === "results") {
+    if (window.EduLabParticipantResults && typeof window.EduLabParticipantResults.render === "function") {
+      window.EduLabParticipantResults.render();
+    }
+  }
+  if (page === "usability") {
+    if (window.EduLabUsabilityEvaluation && typeof window.EduLabUsabilityEvaluation.render === "function") {
+      window.EduLabUsabilityEvaluation.render();
+    }
+  }
   if (page === "scholarship_review" && currentUserRole === "admin") {
     if (window.EduLabScholarshipReview && typeof window.EduLabScholarshipReview.render === "function") {
       window.EduLabScholarshipReview.render();
@@ -1809,12 +1819,12 @@ function renderHomeDashboard() {
 
         <div class="summary-card">
           <h3>Sasaran Peserta</h3>
-          <p>Mahasiswa PT</p>
+          <p>Mahasiswa Perguruan Tinggi</p>
         </div>
 
         <div class="summary-card">
           <h3>Status Program</h3>
-          <p>Draft</p>
+          <p>Aktif</p>
         </div>
       </section>
 
@@ -1833,12 +1843,19 @@ function renderHomeDashboard() {
           <p>
             Melalui dashboard ini, Anda dapat mempelajari rincian persyaratan pada menu
             <strong>Tentang Beasiswa</strong>, mengisi formulir aplikasi beserta kelengkapan dokumen pada menu
-            <strong>Pendaftaran</strong>, serta membaca panduan lengkap pada menu <strong>FAQ</strong>.
+            <strong>Pendaftaran</strong>, memantau keputusan pengumuman pada menu <strong>Hasil Seleksi</strong>,
+            serta membaca panduan lengkap pada menu <strong>FAQ</strong>.
           </p>
 
           <div class="wl-actions" style="margin-top: 22px;">
             <button type="button" class="wl-btn-primary" data-nav-target="registration">
               Mulai Pendaftaran Beasiswa &rarr;
+            </button>
+            <button type="button" class="wl-btn-secondary" data-nav-target="results">
+              Lihat Hasil Seleksi
+            </button>
+            <button type="button" class="wl-btn-secondary" data-nav-target="usability">
+              Evaluasi Usability &amp; Feedback
             </button>
             <button type="button" class="wl-btn-secondary" data-nav-target="about">
               Pelajari Tentang Beasiswa
@@ -2783,6 +2800,21 @@ async function renderScholarshipRegistration() {
         false
       );
 
+      // WF-02: Registration Notification (only triggered after DB transaction succeeds & status is submitted)
+      if (
+        String(appRow.status).toLowerCase() === "submitted" &&
+        window.EduLabUsabilityEvaluation &&
+        typeof window.EduLabUsabilityEvaluation.dispatchN8nWorkflowEvent === "function"
+      ) {
+        window.EduLabUsabilityEvaluation.dispatchN8nWorkflowEvent("WF-02", "registration_submitted", {
+          idempotency_key: `WF-02_reg_${appRow.id}_${appRow.status}`,
+          application_id: appRow.id,
+          registration_number: appRow.registration_number,
+          status: appRow.status,
+          submitted_at: appRow.submitted_at || nowIso
+        });
+      }
+
       // If current user is Admin, offer immediate jump or auto-refresh Scholarship Review
       if (currentUserRole === "admin") {
         setTimeout(function () {
@@ -2925,8 +2957,8 @@ function renderOverview() {
 
   app.innerHTML = `
     <section class="page-title">
-      <p>RINGKASAN PENERIMAAN BIMBEL</p>
-      <h1>Penerimaan Bimbingan Belajar EduLab</h1>
+      <p>RINGKASAN PENERIMAAN BEASISWA</p>
+      <h1>Penerimaan Beasiswa EduLab</h1>
       <span>Pantau dinamika penerimaan ${getDateRangeLabel().toLowerCase()} dan identifikasi hambatan dalam proses seleksi calon siswa.</span>
     </section>
 
@@ -3388,7 +3420,7 @@ function getCurrentReportData() {
     : null;
 
   return {
-    title: "EduLab Bimbingan Belajar — Laporan Penerimaan",
+    title: "EduLab Beasiswa — Laporan Penerimaan",
     metadata: appData.metadata || {},
     selectedPeriod: getDateRangeLabel(),
     selectedChannel: currentChannel === "all" ? "All Channels" : currentChannel,
@@ -3451,7 +3483,7 @@ function downloadCSVReport() {
 
   const rows = [];
 
-  addCSVRow(rows, ["EduLab Bimbingan Belajar — Laporan Penerimaan"]);
+  addCSVRow(rows, ["EduLab Beasiswa Belajar — Laporan Penerimaan"]);
   addCSVRow(rows, ["Generated At", reportData.generatedAt]);
   addCSVRow(rows, ["Period", reportData.selectedPeriod]);
   addCSVRow(rows, ["Channel", reportData.selectedChannel]);
@@ -3523,7 +3555,7 @@ function downloadPDFReport() {
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.text("EduLab Bimbingan Belajar — Laporan Penerimaan", left, y);
+  doc.text("EduLab Beasiswa — Laporan Penerimaan", left, y);
 
   y += 10;
   doc.setFont("helvetica", "normal");

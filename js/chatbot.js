@@ -182,7 +182,7 @@
         <div class="edulab-chat-welcome">
           <div class="edulab-chat-welcome-icon">✦</div>
           <strong>Percakapan baru dimulai.</strong>
-          <p>Silakan tanyakan apa yang ingin lo pelajari hari ini.</p>
+          <p>Silakan tanyakan apa yang ingin kamu pelajari hari ini.</p>
           <div class="edulab-chat-suggestions">
             <button type="button" data-chat-suggestion="Apa saja fitur yang tersedia di EduLab?">Fitur EduLab</button>
             <button type="button" data-chat-suggestion="Bantu jelaskan konsep fotosintesis dengan sederhana.">Belajar materi</button>

@@ -283,6 +283,8 @@
             <button type="button" class="menu-item active" data-page="home">Home</button>
             <button type="button" class="menu-item" data-page="about">Tentang Beasiswa</button>
             <button type="button" class="menu-item" data-page="registration">Pendaftaran</button>
+            <button type="button" class="menu-item" id="participantResultsMenuBtn" data-page="results">Hasil Seleksi</button>
+            <button type="button" class="menu-item" id="usabilityEvalMenuBtn" data-page="usability">Evaluasi &amp; Feedback</button>
             <button type="button" class="menu-item" data-page="faq">FAQ</button>
           </nav>
         </div>
@@ -363,7 +365,7 @@
         <div id="edulabChatMessages" class="edulab-chat-messages" role="log" aria-live="polite">
           <div class="edulab-chat-welcome">
             <div class="edulab-chat-welcome-icon">✦</div>
-            <strong>Halo! Ada yang bisa gw bantu?</strong>
+            <strong>Halo! Ada yang bisa saya bantu?</strong>
             <p>Tanya tentang EduLab atau diskusikan materi pelajaran bersama AI Tutor.</p>
             <div class="edulab-chat-suggestions">
               <button type="button" data-chat-suggestion="Apa saja fitur yang tersedia di EduLab?">Fitur EduLab</button>
@@ -375,7 +377,7 @@
         <div id="edulabChatStatus" class="edulab-chat-status" aria-live="polite"></div>
         <form id="edulabChatForm" class="edulab-chat-form">
           <label class="sr-only" for="edulabChatInput">Tulis pertanyaan</label>
-          <textarea id="edulabChatInput" rows="1" maxlength="6000" placeholder="Tulis pertanyaan lo..." required></textarea>
+          <textarea id="edulabChatInput" rows="1" maxlength="6000" placeholder="Tulis pertanyaan mu..." required></textarea>
           <button id="edulabChatSend" type="submit" aria-label="Kirim pesan">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3-7-8-1Zm8 1 8-9"/></svg>
           </button>
@@ -389,6 +391,8 @@
   <script src="./js/data_funnel.js"></script>
   <script src="./js/main.js"></script>
   <script src="./js/scholarship-review.js"></script>
+  <script src="./js/participant-results.js"></script>
+  <script src="./js/usability-evaluation.js"></script>
   <script src="./js/chatbot.js"></script>
 
   <script>

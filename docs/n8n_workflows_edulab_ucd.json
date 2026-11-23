@@ -1,0 +1,194 @@
+{
+  "metadata": {
+    "project": "Beasiswa EduLab 2026",
+    "timezone": "Asia/Jakarta",
+    "note": "WF-01 (EduLab Chatbot) dipertahankan pada workflow terpisah dan TIDAK diubah. File ini berisi blueprint n8n terpisah untuk WF-02 s.d. WF-06."
+  },
+  "workflows": [
+    {
+      "code": "WF-02",
+      "name": "EduLab WF-02 — Registration Notification",
+      "settings": {
+        "timezone": "Asia/Jakarta",
+        "saveExecutionProgress": true
+      },
+      "trigger": {
+        "type": "n8n-nodes-base.webhook",
+        "httpMethod": "POST",
+        "path": "edulab-registration-submitted",
+        "authentication": "headerAuth"
+      },
+      "nodes_logic": [
+        {
+          "step": 1,
+          "name": "Webhook Trigger (Registration Submitted)",
+          "description": "Menerima event POST hanya setelah transaksi INSERT/UPDATE status='submitted' ke tabel public.applications berhasil."
+        },
+        {
+          "step": 2,
+          "name": "Validate Payload & Idempotency Check",
+          "code": "const body = $input.item.json.body || $input.item.json;\nconst data = body.data || {};\nif (!data.application_id || data.status !== 'submitted') {\n  throw new Error('Transaksi pendaftaran belum berstatus submitted.');\n}\nif (data.national_id || data.address || data.household_income) {\n  throw new Error('Pelanggaran keamanan: Payload mengandung PII sensitif yang dilarang.');\n}\nreturn { json: { idempotency_key: body.idempotency_key, application_id: data.application_id, registration_number: data.registration_number, submitted_at: data.submitted_at } };"
+        },
+        {
+          "step": 3,
+          "name": "Verify Application & Lookup Verified Email from Supabase",
+          "description": "Mengambil email resmi peserta berdasarkan user_id dari tabel applications di Supabase (tidak mempercayai email mentah dari client payload) dan memeriksa tabel automation_delivery_logs agar idempotency_key belum pernah berstatus 'sent'."
+        },
+        {
+          "step": 4,
+          "name": "Send Confirmation Email to Participant & Notification to Admin",
+          "description": "Mengirim email konfirmasi nomor registrasi ke participant dan ringkasan pengajuan baru ke admin."
+        },
+        {
+          "step": 5,
+          "name": "Record Delivery Status in automation_delivery_logs",
+          "description": "Menyimpan delivery_status = 'sent' atau 'failed' beserta response_status ke public.automation_delivery_logs."
+        }
+      ]
+    },
+    {
+      "code": "WF-03",
+      "name": "EduLab WF-03 — Document Review Notification",
+      "settings": {
+        "timezone": "Asia/Jakarta",
+        "saveExecutionProgress": true
+      },
+      "trigger": {
+        "type": "n8n-nodes-base.webhook",
+        "httpMethod": "POST",
+        "path": "edulab-document-reviewed",
+        "authentication": "headerAuth"
+      },
+      "nodes_logic": [
+        {
+          "step": 1,
+          "name": "Webhook Trigger (Document Verification Changed)",
+          "description": "Dipicu ketika admin mengubah verification_status dokumen di Scholarship Review."
+        },
+        {
+          "step": 2,
+          "name": "Validate Document Status & Deduplicate",
+          "code": "const body = $input.item.json.body || $input.item.json;\nconst data = body.data || {};\nif (!data.application_id || !data.document_id || !['approved', 'rejected'].includes(data.verification_status)) {\n  throw new Error('Payload verifikasi dokumen tidak valid.');\n}\nreturn { json: { idempotency_key: body.idempotency_key, ...data } };"
+        },
+        {
+          "step": 3,
+          "name": "Branch by Verification Status (IF Approved vs Rejected)",
+          "description": "Jika 'approved': kirim notifikasi berkas terverifikasi. Jika 'rejected': kirim pemberitahuan permintaan revisi dokumen beserta revision_hint tanpa melampirkan file dokumen."
+        },
+        {
+          "step": 4,
+          "name": "Log Delivery Result",
+          "description": "Mencatat status pengiriman ke public.automation_delivery_logs."
+        }
+      ]
+    },
+    {
+      "code": "WF-04",
+      "name": "EduLab WF-04 — Selection Announcement",
+      "settings": {
+        "timezone": "Asia/Jakarta",
+        "saveExecutionProgress": true
+      },
+      "trigger": {
+        "type": "n8n-nodes-base.webhook",
+        "httpMethod": "POST",
+        "path": "edulab-selection-published",
+        "authentication": "headerAuth"
+      },
+      "nodes_logic": [
+        {
+          "step": 1,
+          "name": "Webhook Trigger (Selection Published)",
+          "description": "Dipicu saat admin menekan tombol Konfirmasi & Publikasikan Keputusan Seleksi."
+        },
+        {
+          "step": 2,
+          "name": "Strict Publication & Privacy Guard",
+          "code": "const body = $input.item.json.body || $input.item.json;\nconst data = body.data || {};\nif (!data.application_id || !data.published_at) {\n  throw new Error('DITOLAK: Keputusan belum memiliki published_at.');\n}\nif (!['selected', 'rejected'].includes(data.decision)) {\n  throw new Error('Decision tidak valid.');\n}\n// Pastikan admin_note dan total_score tidak pernah diteruskan ke email peserta\ndelete data.admin_note;\ndelete data.total_score;\nreturn { json: { idempotency_key: body.idempotency_key, application_id: data.application_id, registration_number: data.registration_number, decision: data.decision, published_at: data.published_at } };"
+        },
+        {
+          "step": 3,
+          "name": "Verify in Supabase DB (selection_results.published_at IS NOT NULL)",
+          "description": "Query ulang ke tabel public.selection_results dan public.applications di Supabase untuk memverifikasi bahwa published_at benar-benar tidak NULL dan mengambil email pemilik application_id yang sah."
+        },
+        {
+          "step": 4,
+          "name": "Send Official Notification Email (Portal as Single Source of Truth)",
+          "description": "Mengirim email pemberitahuan bahwa hasil seleksi telah diumumkan dan mengarahkan peserta untuk login ke menu 'Hasil Seleksi' di Portal EduLab sebagai sumber keputusan resmi."
+        },
+        {
+          "step": 5,
+          "name": "Log Announcement Delivery",
+          "description": "Mencatat hasil pengiriman ke public.automation_delivery_logs dengan idempotency_key WF-04_pub_{application_id}_{decision}."
+        }
+      ]
+    },
+    {
+      "code": "WF-05",
+      "name": "EduLab WF-05 — SUS Processing & Usability Validation",
+      "settings": {
+        "timezone": "Asia/Jakarta",
+        "saveExecutionProgress": true
+      },
+      "trigger": {
+        "type": "n8n-nodes-base.webhook",
+        "httpMethod": "POST",
+        "path": "edulab-sus-submitted",
+        "authentication": "headerAuth"
+      },
+      "nodes_logic": [
+        {
+          "step": 1,
+          "name": "Webhook Trigger (SUS Questionnaire Submitted)",
+          "description": "Menerima 10 jawaban kuesioner SUS dari participant atau admin."
+        },
+        {
+          "step": 2,
+          "name": "Validate 10 Likert Answers (1-5) & Compute SUS Formula",
+          "code": "const body = $input.item.json.body || $input.item.json;\nconst data = body.data || {};\nconst answers = data.answers;\nif (!Array.isArray(answers) || answers.length !== 10) {\n  throw new Error('Wajib terdapat tepat 10 jawaban SUS.');\n}\nlet oddSum = 0;\nlet evenSum = 0;\nfor (let i = 0; i < 10; i++) {\n  const val = Number(answers[i]);\n  if (!Number.isInteger(val) || val < 1 || val > 5) {\n    throw new Error(`Jawaban butir ${i + 1} di luar rentang 1-5.`);\n  }\n  if ((i + 1) % 2 === 1) oddSum += (val - 1);\n  else evenSum += (5 - val);\n}\nconst totalContribution = oddSum + evenSum;\nconst susScore = Number((totalContribution * 2.5).toFixed(2));\nconst role = data.evaluator_role === 'admin' ? 'admin' : 'participant';\nreturn { json: { evaluator_role: role, odd_contribution: oddSum, even_contribution: evenSum, total_contribution: totalContribution, sus_score: susScore, meets_target_70: susScore >= 70, evaluated_at: new Date().toISOString() } };"
+        },
+        {
+          "step": 3,
+          "name": "Store & Respond",
+          "description": "Mencatat log verifikasi SUS tanpa mengekspos PII dan mengembalikan JSON respons terverifikasi."
+        }
+      ]
+    },
+    {
+      "code": "WF-06",
+      "name": "EduLab WF-06 — Scheduled Reminder & Admin Usability/Registration Report",
+      "settings": {
+        "timezone": "Asia/Jakarta",
+        "saveExecutionProgress": true
+      },
+      "trigger": {
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "cronExpression": "0 8 * * 1,4",
+        "timezone": "Asia/Jakarta",
+        "description": "Berjalan setiap hari Senin dan Kamis pukul 08:00 WIB (Asia/Jakarta)."
+      },
+      "nodes_logic": [
+        {
+          "step": 1,
+          "name": "Schedule Trigger (Asia/Jakarta)",
+          "description": "Berjalan terjadwal dengan timezone Asia/Jakarta untuk proses batch reminder dan laporan rekapitulasi."
+        },
+        {
+          "step": 2,
+          "name": "Query Incomplete Applications & Rejected Documents with Bounded Reminder Policy",
+          "description": "Mengambil pengajuan berstatus 'draft' atau dokumen berstatus 'rejected' yang belum diperbaiki, kemudian memeriksa public.automation_delivery_logs."
+        },
+        {
+          "step": 3,
+          "name": "Enforce Frequency Limit & Stop Condition",
+          "code": "// Aturan Penghentian & Batas Frekuensi Reminder:\n// 1. STOP jika applications.status !== 'draft' (untuk reminder pendaftaran) atau verification_status === 'approved' (untuk revisi dokumen).\n// 2. BATAS MAKSIMUM: attempt_count <= 3 per application_id.\n// 3. JEDA MINIMUM: minimal 48 jam sejak reminder terakhir dikirim.\nconst candidates = $input.all();\nreturn candidates.filter(item => {\n  const attempts = Number(item.json.previous_reminder_count || 0);\n  const hoursSinceLast = Number(item.json.hours_since_last_reminder || 999);\n  const isStillPending = item.json.status === 'draft' || item.json.has_rejected_doc === true;\n  return isStillPending && attempts < 3 && hoursSinceLast >= 48;\n});"
+        },
+        {
+          "step": 4,
+          "name": "Compile Admin Registration & Usability Summary Report",
+          "description": "Mengagregasi statistik pendaftaran (draft, submitted, under_review, selected, rejected) serta metrik usability dari v_usability_sus_summary (rata-rata SUS Participant vs Admin, jumlah feedback open, task completion rate) dan mengirim laporan ringkas ke email Admin."
+        }
+      ]
+    }
+  ]
+}

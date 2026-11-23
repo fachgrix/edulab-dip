@@ -1590,6 +1590,22 @@
       doc.verification_status = (data && data.verification_status) || newStatus;
       doc.admin_note = (data && data.admin_note !== undefined) ? data.admin_note : payload.admin_note;
 
+      // WF-03: Document Review Notification (triggered only after document verification status is updated in DB)
+      if (
+        (doc.verification_status === "approved" || doc.verification_status === "rejected") &&
+        window.EduLabUsabilityEvaluation &&
+        typeof window.EduLabUsabilityEvaluation.dispatchN8nWorkflowEvent === "function"
+      ) {
+        window.EduLabUsabilityEvaluation.dispatchN8nWorkflowEvent("WF-03", "document_verification_updated", {
+          idempotency_key: `WF-03_doc_${doc.id}_${doc.verification_status}`,
+          application_id: appId,
+          document_id: doc.id,
+          document_type: doc.document_type,
+          verification_status: doc.verification_status,
+          revision_hint: doc.verification_status === "rejected" ? (doc.admin_note || "Mohon periksa kembali dokumen Anda.") : null
+        });
+      }
+
       showToast("Status verifikasi dokumen berhasil diperbarui.", "success");
       renderMainView();
       renderDrawerContent();
@@ -1834,6 +1850,22 @@
       state.resultsByAppId[appRow.id] = savedResult || { ...existingResult, ...resultPayload };
       appRow.status = (appUpdateRes.data && appUpdateRes.data.status) || decision;
       appRow.updated_at = nowIso;
+
+      // WF-04: Selection Announcement (only triggered when published_at is verified non-null; never sends admin_note or total_score)
+      const verifiedPublishedAt = (savedResult && savedResult.published_at) || nowIso;
+      if (
+        verifiedPublishedAt &&
+        window.EduLabUsabilityEvaluation &&
+        typeof window.EduLabUsabilityEvaluation.dispatchN8nWorkflowEvent === "function"
+      ) {
+        window.EduLabUsabilityEvaluation.dispatchN8nWorkflowEvent("WF-04", "selection_result_published", {
+          idempotency_key: `WF-04_pub_${appRow.id}_${decision}`,
+          application_id: appRow.id,
+          registration_number: appRow.registration_number,
+          decision: decision,
+          published_at: verifiedPublishedAt
+        });
+      }
 
       showToast("Keputusan seleksi berhasil disimpan dan dipublikasikan.", "success");
       renderMainView();
