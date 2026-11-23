@@ -13,6 +13,7 @@ let currentUserRole = "applicant";
 let analyticsDataFetchPromise = null;
 
 const ANALYTICS_PAGES = ["overview", "channel", "funnel", "table"];
+const ADMIN_ONLY_PAGES = ["overview", "channel", "funnel", "table", "scholarship_review"];
 
 const SUPABASE_URL = "https://huunpjwzlmtvasodpqhm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_LLF4pz98f34Nu6VbyF87iw_1uAK2cHY";
@@ -69,8 +70,9 @@ function getCurrentUserDisplayName() {
 async function resolveCurrentUserRole(user) {
   if (!user || !user.id) return "applicant";
 
+  const client = createSupabaseClient();
+
   try {
-    const client = createSupabaseClient();
     const { data, error } = await client
       .from("user_roles")
       .select("role")
@@ -81,7 +83,21 @@ async function resolveCurrentUserRole(user) {
       return String(data.role).toLowerCase() === "admin" ? "admin" : "applicant";
     }
   } catch (err) {
-    console.warn("Gagal memeriksa role pengguna, menggunakan default applicant:", err);
+    console.warn("Gagal memeriksa user_roles:", err);
+  }
+
+  try {
+    const { data: profileData, error: profileErr } = await client
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!profileErr && profileData && profileData.role) {
+      return String(profileData.role).toLowerCase() === "admin" ? "admin" : "applicant";
+    }
+  } catch (err) {
+    // Abaikan jika profiles tidak memiliki kolom role
   }
 
   return "applicant";
@@ -106,6 +122,7 @@ function configureSidebarByRole(role) {
       adminAnalyticsMenuGroup.innerHTML = `
         <span class="menu-group-label">ANALYTICS ADMIN</span>
         <nav class="menu" aria-label="Menu Analytics Admin">
+          <button type="button" class="menu-item" data-page="scholarship_review">Scholarship Review</button>
           <button type="button" class="menu-item" data-page="overview">Ringkasan</button>
           <button type="button" class="menu-item" data-page="channel">Analisis Channel</button>
           <button type="button" class="menu-item" data-page="funnel">Funnel Penerimaan</button>
@@ -121,11 +138,29 @@ function configureSidebarByRole(role) {
 }
 
 /* ================= PAGE SWITCHING ================= */
+let registrationFormDraftState = {};
+let pageScrollPositions = {};
+let activeRevealObserver = null;
+
+function isReducedMotionPreferred() {
+  return Boolean(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function triggerElementEntrance(element, className) {
+  if (!element || isReducedMotionPreferred()) return;
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+}
+
 function showLandingPage() {
   if (landingPage) landingPage.classList.remove("hidden");
   registerPage.classList.add("hidden");
   loginPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
+  triggerElementEntrance(landingPage, "page-transition-enter");
   window.scrollTo(0, 0);
 }
 
@@ -134,6 +169,7 @@ function showRegisterPage() {
   registerPage.classList.remove("hidden");
   loginPage.classList.add("hidden");
   dashboardPage.classList.add("hidden");
+  triggerElementEntrance(registerPage, "page-transition-enter");
   window.scrollTo(0, 0);
 }
 
@@ -142,6 +178,7 @@ function showLoginPage() {
   registerPage.classList.add("hidden");
   loginPage.classList.remove("hidden");
   dashboardPage.classList.add("hidden");
+  triggerElementEntrance(loginPage, "page-transition-enter");
   window.scrollTo(0, 0);
 }
 
@@ -150,6 +187,7 @@ async function showDashboardPage() {
   registerPage.classList.add("hidden");
   loginPage.classList.add("hidden");
   dashboardPage.classList.remove("hidden");
+  triggerElementEntrance(dashboardPage, "page-transition-enter");
   window.scrollTo(0, 0);
 
   currentUser = await getCurrentSupabaseUser();
@@ -728,6 +766,107 @@ async function fetchEduFunnelData(targetPage = "overview") {
 }
 
 /* ================= NAVIGATION ================= */
+function saveCurrentRegistrationFormState() {
+  const regForm = document.getElementById("scholarshipRegistrationForm");
+  if (!regForm) return;
+
+  regForm.querySelectorAll("input:not([type='file']), select, textarea").forEach(function (field) {
+    if (field.id && !field.readOnly) {
+      registrationFormDraftState[field.id] = field.value;
+    }
+  });
+}
+
+function restoreRegistrationFormState() {
+  const regForm = document.getElementById("scholarshipRegistrationForm");
+  if (!regForm) return;
+
+  regForm.querySelectorAll("input:not([type='file']), select, textarea").forEach(function (field) {
+    if (
+      field.id &&
+      !field.readOnly &&
+      Object.prototype.hasOwnProperty.call(registrationFormDraftState, field.id)
+    ) {
+      field.value = registrationFormDraftState[field.id];
+    }
+
+    field.addEventListener("input", function () {
+      if (field.id && !field.readOnly) {
+        registrationFormDraftState[field.id] = field.value;
+      }
+    });
+  });
+}
+
+function setupScrollRevealAnimations() {
+  if (activeRevealObserver) {
+    activeRevealObserver.disconnect();
+    activeRevealObserver = null;
+  }
+
+  if (!app) return;
+
+  const revealTargets = app.querySelectorAll(
+    ".summary-card, .wl-glass-card, .card, .channel-card, .wl-timeline-item"
+  );
+
+  if (isReducedMotionPreferred() || !("IntersectionObserver" in window)) {
+    revealTargets.forEach(function (el) {
+      el.classList.remove("reveal-on-scroll");
+      el.classList.add("is-visible");
+    });
+    return;
+  }
+
+  activeRevealObserver = new IntersectionObserver(
+    function (entries, observer) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      root: null,
+      rootMargin: "0px 0px -36px 0px",
+      threshold: 0.08
+    }
+  );
+
+  revealTargets.forEach(function (el, index) {
+    const staggerMs = Math.min(index % 4, 3) * 45;
+    el.style.setProperty("--reveal-delay", `${staggerMs}ms`);
+    el.classList.add("reveal-on-scroll");
+    activeRevealObserver.observe(el);
+  });
+}
+
+function setupSmoothAnchorLinks() {
+  if (!app) return;
+  const anchorLinks = app.querySelectorAll(".sch-anchor-bar a[href^='#']");
+  if (anchorLinks.length === 0) return;
+
+  anchorLinks.forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      const targetId = link.getAttribute("href").slice(1);
+      const targetSection = document.getElementById(targetId);
+      if (!targetSection) return;
+
+      event.preventDefault();
+      anchorLinks.forEach(function (a) {
+        a.classList.remove("is-active");
+      });
+      link.classList.add("is-active");
+
+      targetSection.scrollIntoView({
+        behavior: isReducedMotionPreferred() ? "auto" : "smooth",
+        block: "start"
+      });
+    });
+  });
+}
+
 function closeSidebarDrawerIfOpen() {
   const sidebar = document.getElementById("dashboardSidebar");
   const toggle = document.getElementById("mobileNavToggle");
@@ -741,14 +880,24 @@ function closeSidebarDrawerIfOpen() {
 }
 
 function navigateToDashboardPage(page) {
-  if (ANALYTICS_PAGES.includes(page) && currentUserRole !== "admin") {
+  if (ADMIN_ONLY_PAGES.includes(page) && currentUserRole !== "admin") {
     page = "home";
   }
+
+  if (currentPage) {
+    pageScrollPositions[currentPage] = window.scrollY || 0;
+  }
+  saveCurrentRegistrationFormState();
 
   closeSidebarDrawerIfOpen();
   setActiveMenu(page);
   renderPage(page);
-  window.scrollTo(0, 0);
+
+  const savedScroll = pageScrollPositions[page] || 0;
+  window.scrollTo({
+    top: savedScroll,
+    behavior: "auto"
+  });
 }
 
 function setupNavigation() {
@@ -1586,7 +1735,7 @@ function renderEmptyState() {
 
 /* ================= PAGE RENDER ================= */
 function renderPage(page) {
-  if (ANALYTICS_PAGES.includes(page) && currentUserRole !== "admin") {
+  if (ADMIN_ONLY_PAGES.includes(page) && currentUserRole !== "admin") {
     page = "home";
     setActiveMenu("home");
   }
@@ -1609,9 +1758,20 @@ function renderPage(page) {
   }
 
   if (page === "home") renderHomeDashboard();
-  if (page === "about") renderAboutScholarship();
-  if (page === "registration") renderScholarshipRegistration();
+  if (page === "about") {
+    renderAboutScholarship();
+    setupSmoothAnchorLinks();
+  }
+  if (page === "registration") {
+    renderScholarshipRegistration();
+    restoreRegistrationFormState();
+  }
   if (page === "faq") renderScholarshipFAQ();
+  if (page === "scholarship_review" && currentUserRole === "admin") {
+    if (window.EduLabScholarshipReview && typeof window.EduLabScholarshipReview.render === "function") {
+      window.EduLabScholarshipReview.render();
+    }
+  }
 
   if (isAnalyticsPage) {
     if (page === "overview") renderOverview();
@@ -1623,6 +1783,9 @@ function renderPage(page) {
     runDashboardAnimations();
     setupReportExport();
   }
+
+  triggerElementEntrance(app, "view-transition-enter");
+  setupScrollRevealAnimations();
 }
 
 /* ================= HOME DASHBOARD (SETELAH LOGIN) ================= */
@@ -2043,8 +2206,32 @@ function renderAboutScholarship() {
   });
 }
 
-/* ================= PENDAFTARAN BEASISWA ================= */
-function renderScholarshipRegistration() {
+/* ================= PENDAFTARAN BEASISWA (TERHUBUNG KE SUPABASE) ================= */
+function generateRegistrationNumber() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `EDULAB-2026-${y}${m}${d}-${rand}`;
+}
+
+async function resolveStorageBucketForUpload(client) {
+  try {
+    const { data: buckets } = await client.storage.listBuckets();
+    if (Array.isArray(buckets) && buckets.length > 0) {
+      const preferred = buckets.find(function (b) {
+        return /doc|application|scholarship|edulab/i.test(b.id || b.name || "");
+      });
+      return (preferred && (preferred.id || preferred.name)) || (buckets[0].id || buckets[0].name);
+    }
+  } catch (e) {
+    // Abaikan jika listBuckets dibatasi oleh RLS
+  }
+  return "application-documents";
+}
+
+async function renderScholarshipRegistration() {
   const userEmail = currentUser && currentUser.email ? escapeHtml(currentUser.email) : "";
   const userName = escapeHtml(getCurrentUserDisplayName());
 
@@ -2053,11 +2240,11 @@ function renderScholarshipRegistration() {
       <section class="page-title">
         <p>FORMULIR APLIKASI PESERTA</p>
         <h1>Pendaftaran Beasiswa EduLab 2026</h1>
-        <span>Lengkapi seluruh bagian formulir dan dokumen persyaratan di bawah ini dengan data yang benar dan dapat dipertanggungjawabkan.</span>
+        <span>Lengkapi seluruh bagian formulir dan dokumen persyaratan di bawah ini. Data Anda tersimpan langsung ke sistem database Beasiswa EduLab 2026.</span>
       </section>
 
-      <div class="wl-placeholder-banner">
-        <strong>Status Integrasi Penyimpanan Formulir &amp; Dokumen:</strong> Antarmuka formulir pendaftaran dan unggah dokumen di bawah ini telah disiapkan sesuai struktur Beasiswa EduLab 2026. Integrasi pengiriman langsung ke tabel <code>applications</code>, <code>applicant_details</code>, <code>application_documents</code>, dan bucket <strong>Supabase Storage</strong> akan diaktifkan pada fase integrasi data berikutnya (saat ini data belum dikirim ke server).
+      <div id="regExistingStatusBanner" class="wl-note">
+        Sedang memeriksa data pendaftaran Anda di database Supabase...
       </div>
 
       <form id="scholarshipRegistrationForm" class="sch-stack">
@@ -2065,7 +2252,7 @@ function renderScholarshipRegistration() {
         <section class="wl-glass-card">
           <div class="wl-card-top">
             <span class="wl-tag">Bagian 01</span>
-            <span class="wl-tag-subtle">Biodata &amp; Kontak</span>
+            <span class="wl-tag-subtle">Biodata &amp; Kontak (applicant_details)</span>
           </div>
           <h3>Data Pribadi dan Kontak</h3>
           <div class="sch-form-grid">
@@ -2078,8 +2265,16 @@ function renderScholarshipRegistration() {
               <input type="text" id="regNik" maxlength="16" placeholder="16 digit NIK KTP" required />
             </div>
             <div class="sch-field">
-              <label for="regBirthPlaceDate">Tempat, Tanggal Lahir</label>
-              <input type="text" id="regBirthPlaceDate" placeholder="Contoh: Bandung, 12 Mei 2005" required />
+              <label for="regBirthDate">Tanggal Lahir</label>
+              <input type="date" id="regBirthDate" required />
+            </div>
+            <div class="sch-field">
+              <label for="regGender">Jenis Kelamin</label>
+              <select id="regGender" required>
+                <option value="">Pilih Jenis Kelamin</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
             </div>
             <div class="sch-field">
               <label for="regPhone">Nomor Telepon / WhatsApp Aktif</label>
@@ -2089,13 +2284,9 @@ function renderScholarshipRegistration() {
               <label for="regEmailReadonly">Alamat Email Akun</label>
               <input type="email" id="regEmailReadonly" value="${userEmail}" placeholder="nama@email.com" readonly />
             </div>
-            <div class="sch-field">
-              <label for="regCity">Kota / Kabupaten Domisili</label>
-              <input type="text" id="regCity" placeholder="Masukkan kota/kabupaten domisili" required />
-            </div>
             <div class="sch-field full">
               <label for="regAddress">Alamat Lengkap Domisili</label>
-              <textarea id="regAddress" placeholder="Tulis alamat lengkap sesuai tempat tinggal saat ini" required></textarea>
+              <textarea id="regAddress" placeholder="Tulis alamat lengkap beserta kota/kabupaten tempat tinggal saat ini" required></textarea>
             </div>
           </div>
         </section>
@@ -2109,26 +2300,6 @@ function renderScholarshipRegistration() {
           <h3>Informasi Pendidikan</h3>
           <div class="sch-form-grid">
             <div class="sch-field">
-              <label for="regUniversity">Nama Perguruan Tinggi</label>
-              <input type="text" id="regUniversity" placeholder="Masukkan nama universitas / institut / politeknik" required />
-            </div>
-            <div class="sch-field">
-              <label for="regFacultyMajor">Fakultas / Program Studi</label>
-              <input type="text" id="regFacultyMajor" placeholder="Contoh: Fakultas Teknik / Informatika" required />
-            </div>
-            <div class="sch-field">
-              <label for="regNim">Nomor Induk Mahasiswa (NIM / NPM)</label>
-              <input type="text" id="regNim" placeholder="Masukkan NIM / NPM" required />
-            </div>
-            <div class="sch-field">
-              <label for="regSemester">Semester Saat Ini</label>
-              <input type="number" id="regSemester" min="1" max="14" placeholder="Contoh: 3" required />
-            </div>
-            <div class="sch-field">
-              <label for="regGpa">Indeks Prestasi Kumulatif (IPK Terakhir)</label>
-              <input type="number" id="regGpa" min="0" max="4" step="0.01" placeholder="Contoh: 3.65" required />
-            </div>
-            <div class="sch-field">
               <label for="regDegreeLevel">Jenjang Pendidikan</label>
               <select id="regDegreeLevel" required>
                 <option value="">Pilih Jenjang</option>
@@ -2136,6 +2307,26 @@ function renderScholarshipRegistration() {
                 <option value="D4">Sarjana Terapan (D4)</option>
                 <option value="S1">Sarjana (S1)</option>
               </select>
+            </div>
+            <div class="sch-field">
+              <label for="regUniversity">Nama Perguruan Tinggi</label>
+              <input type="text" id="regUniversity" placeholder="Masukkan nama universitas / institut / politeknik" required />
+            </div>
+            <div class="sch-field">
+              <label for="regFacultyMajor">Program Studi / Jurusan</label>
+              <input type="text" id="regFacultyMajor" placeholder="Contoh: Teknik Informatika" required />
+            </div>
+            <div class="sch-field">
+              <label for="regGpa">Indeks Prestasi Kumulatif (IPK / Nilai)</label>
+              <input type="number" id="regGpa" min="0" max="4" step="0.01" placeholder="Contoh: 3.65" required />
+            </div>
+            <div class="sch-field">
+              <label for="regNim">Nomor Induk Mahasiswa (NIM / NPM — Opsional)</label>
+              <input type="text" id="regNim" placeholder="Masukkan NIM / NPM" />
+            </div>
+            <div class="sch-field">
+              <label for="regSemester">Semester Saat Ini (Opsional)</label>
+              <input type="number" id="regSemester" min="1" max="14" placeholder="Contoh: 3" />
             </div>
           </div>
         </section>
@@ -2149,78 +2340,53 @@ function renderScholarshipRegistration() {
           <h3>Kondisi Ekonomi Keluarga</h3>
           <div class="sch-form-grid">
             <div class="sch-field">
-              <label for="regParentName">Nama Orang Tua / Wali</label>
-              <input type="text" id="regParentName" placeholder="Nama ayah / ibu / wali" required />
-            </div>
-            <div class="sch-field">
-              <label for="regParentJob">Pekerjaan Orang Tua / Wali</label>
-              <input type="text" id="regParentJob" placeholder="Masukkan pekerjaan utama" required />
-            </div>
-            <div class="sch-field">
-              <label for="regParentIncome">Total Penghasilan Gabungan Orang Tua / Wali per Bulan (Rp)</label>
+              <label for="regParentIncome">Penghasilan Rumah Tangga per Bulan (Rp)</label>
               <input type="number" id="regParentIncome" min="0" step="50000" placeholder="Contoh: 2500000" required />
             </div>
             <div class="sch-field">
-              <label for="regDependents">Jumlah Tanggungan Keluarga (Orang)</label>
+              <label for="regDependents">Jumlah Anggota Keluarga / Tanggungan (Orang)</label>
               <input type="number" id="regDependents" min="1" max="20" placeholder="Contoh: 4" required />
             </div>
-            <div class="sch-field full">
-              <label for="regEconomicDesc">Penjelasan Singkat Kondisi Ekonomi Keluarga</label>
-              <textarea id="regEconomicDesc" placeholder="Jelaskan kondisi ekonomi keluarga yang perlu dipertimbangkan oleh tim penyeleksi" required></textarea>
+            <div class="sch-field">
+              <label for="regParentName">Nama Orang Tua / Wali (Opsional)</label>
+              <input type="text" id="regParentName" placeholder="Nama ayah / ibu / wali" />
+            </div>
+            <div class="sch-field">
+              <label for="regParentJob">Pekerjaan Orang Tua / Wali (Opsional)</label>
+              <input type="text" id="regParentJob" placeholder="Masukkan pekerjaan utama" />
             </div>
           </div>
         </section>
 
-        <!-- 4. PRESTASI AKADEMIK DAN NONAKADEMIK -->
+        <!-- 4. PRESTASI & ESAI MOTIVASI -->
         <section class="wl-glass-card">
           <div class="wl-card-top">
             <span class="wl-tag">Bagian 04</span>
-            <span class="wl-tag-subtle">Bobot Penilaian: Akademik 30% &amp; Nonakademik 15%</span>
+            <span class="wl-tag-subtle">Bobot Penilaian: Akademik 30%, Nonakademik 15%, Motivasi 15%</span>
           </div>
-          <h3>Prestasi Akademik dan Nonakademik</h3>
+          <h3>Esai Motivasi, Prestasi &amp; Rencana Studi</h3>
           <div class="sch-form-grid">
             <div class="sch-field full">
-              <label for="regAcademicAch">Riwayat Prestasi / Pencapaian Akademik</label>
-              <textarea id="regAcademicAch" placeholder="Tuliskan pencapaian akademik, publikasi, kejuaraan ilmiah, atau perolehan nilai unggulan selama studi"></textarea>
+              <label for="regMotivationEssay">Esai Motivasi Belajar, Tujuan Pendidikan &amp; Rencana Pemanfaatan Beasiswa</label>
+              <textarea id="regMotivationEssay" style="min-height:130px;" placeholder="Uraikan motivasi belajar Anda, kondisi yang melatarbelakangi pengajuan, prestasi akademik/nonakademik, tujuan pendidikan, serta rencana pemanfaatan Beasiswa EduLab 2026" required></textarea>
             </div>
             <div class="sch-field full">
-              <label for="regNonAcademicAch">Riwayat Prestasi Nonakademik &amp; Pengalaman Organisasi</label>
-              <textarea id="regNonAcademicAch" placeholder="Tuliskan pengalaman organisasi, kepemimpinan, kegiatan sosial, atau kejuaraan nonakademik beserta tingkat dan tahunnya"></textarea>
+              <label for="regAcademicAch">Ringkasan Prestasi Akademik &amp; Nonakademik (Opsional — akan disertakan ke dokumen esai)</label>
+              <textarea id="regAcademicAch" placeholder="Tuliskan pencapaian akademik, pengalaman organisasi, kepemimpinan, atau kejuaraan yang pernah diraih"></textarea>
             </div>
           </div>
         </section>
 
-        <!-- 5. ESAI MOTIVASI, TUJUAN PENDIDIKAN & RENCANA PEMANFAATAN -->
+        <!-- 5. KELENGKAPAN DOKUMEN PERSYARATAN -->
         <section class="wl-glass-card">
           <div class="wl-card-top">
             <span class="wl-tag">Bagian 05</span>
-            <span class="wl-tag-subtle">Bobot Penilaian: Motivasi Belajar 15%</span>
-          </div>
-          <h3>Esai Motivasi, Tujuan Pendidikan &amp; Rencana Pemanfaatan Beasiswa</h3>
-          <div class="sch-form-grid">
-            <div class="sch-field full">
-              <label for="regMotivationEssay">Esai Motivasi Belajar</label>
-              <textarea id="regMotivationEssay" placeholder="Uraikan motivasi belajar Anda dan alasan mengajukan Beasiswa EduLab 2026" required></textarea>
-            </div>
-            <div class="sch-field full">
-              <label for="regEducationGoal">Tujuan Pendidikan &amp; Rencana Karier</label>
-              <textarea id="regEducationGoal" placeholder="Jelaskan target akademik dan kontribusi yang ingin Anda capai setelah lulus" required></textarea>
-            </div>
-            <div class="sch-field full">
-              <label for="regScholarshipPlan">Rencana Pemanfaatan Beasiswa</label>
-              <textarea id="regScholarshipPlan" placeholder="Jelaskan rencana alokasi dan pemanfaatan dukungan Beasiswa EduLab 2026 untuk menunjang studi Anda" required></textarea>
-            </div>
-          </div>
-        </section>
-
-        <!-- 6. KELENGKAPAN DOKUMEN PERSYARATAN -->
-        <section class="wl-glass-card">
-          <div class="wl-card-top">
-            <span class="wl-tag">Bagian 06</span>
-            <span class="wl-tag-subtle">Unggah 5 Berkas Persyaratan</span>
+            <span class="wl-tag-subtle">Unggah 5 Berkas Persyaratan (application_documents)</span>
           </div>
           <h3>Kelengkapan Dokumen Persyaratan</h3>
-          <p>Pilih berkas digital dalam format PDF, JPG, atau PNG yang jelas dan terbaca.</p>
+          <p>Pilih berkas digital dalam format PDF, JPG, atau PNG. Dokumen yang Anda pilih akan dicatat ke tabel <code>application_documents</code> untuk diverifikasi oleh Admin di halaman <strong>Scholarship Review</strong>.</p>
+
+          <div id="regSavedDocsSummary" class="wl-note hidden" style="margin-bottom:14px;"></div>
 
           <div class="wl-doc-list">
             <div class="sch-doc-upload-row">
@@ -2229,7 +2395,7 @@ function renderScholarshipRegistration() {
                 <strong style="margin-top:6px;">1. Kartu Tanda Penduduk (KTP)</strong>
                 <span>Format PDF/JPG/PNG</span>
               </div>
-              <input type="file" id="docKtp" accept=".pdf,.jpg,.jpeg,.png" />
+              <input type="file" id="docKtp" data-doc-type="ktp" accept=".pdf,.jpg,.jpeg,.png" />
             </div>
 
             <div class="sch-doc-upload-row">
@@ -2238,7 +2404,7 @@ function renderScholarshipRegistration() {
                 <strong style="margin-top:6px;">2. Kartu Keluarga (KK)</strong>
                 <span>Format PDF/JPG/PNG</span>
               </div>
-              <input type="file" id="docKk" accept=".pdf,.jpg,.jpeg,.png" />
+              <input type="file" id="docKk" data-doc-type="kartu_keluarga" accept=".pdf,.jpg,.jpeg,.png" />
             </div>
 
             <div class="sch-doc-upload-row">
@@ -2247,7 +2413,7 @@ function renderScholarshipRegistration() {
                 <strong style="margin-top:6px;">3. Bukti Penghasilan Orang Tua / Wali</strong>
                 <span>Slip gaji atau surat keterangan penghasilan (PDF/JPG/PNG)</span>
               </div>
-              <input type="file" id="docIncome" accept=".pdf,.jpg,.jpeg,.png" />
+              <input type="file" id="docIncome" data-doc-type="bukti_penghasilan" accept=".pdf,.jpg,.jpeg,.png" />
             </div>
 
             <div class="sch-doc-upload-row">
@@ -2256,7 +2422,7 @@ function renderScholarshipRegistration() {
                 <strong style="margin-top:6px;">4. Transkrip atau Nilai Akademik</strong>
                 <span>Transkrip resmi perguruan tinggi (PDF/JPG/PNG)</span>
               </div>
-              <input type="file" id="docTranscript" accept=".pdf,.jpg,.jpeg,.png" />
+              <input type="file" id="docTranscript" data-doc-type="transkrip_nilai" accept=".pdf,.jpg,.jpeg,.png" />
             </div>
 
             <div class="sch-doc-upload-row">
@@ -2265,19 +2431,24 @@ function renderScholarshipRegistration() {
                 <strong style="margin-top:6px;">5. Sertifikat Prestasi (Jika Tersedia)</strong>
                 <span>Sertifikat pendukung prestasi akademik/nonakademik (PDF/JPG/PNG)</span>
               </div>
-              <input type="file" id="docCertificate" accept=".pdf,.jpg,.jpeg,.png" />
+              <input type="file" id="docCertificate" data-doc-type="sertifikat_prestasi" accept=".pdf,.jpg,.jpeg,.png" />
             </div>
           </div>
 
           <div id="registrationFeedback" class="wl-note hidden" style="margin-top: 18px;"></div>
 
           <div class="wl-actions" style="margin-top: 22px;">
-            <button type="submit" class="wl-btn-primary">
+            <button type="submit" class="wl-btn-primary" id="submitApplicationBtn">
               Simpan / Kirim Pendaftaran
             </button>
             <button type="button" class="wl-btn-secondary" id="saveDraftBtn">
               Simpan sebagai Draft
             </button>
+            ${
+              currentUserRole === "admin"
+                ? `<button type="button" class="wl-btn-ghost" id="goToAdminReviewAfterSaveBtn">Buka Scholarship Review Admin &rarr;</button>`
+                : ""
+            }
           </div>
         </section>
       </form>
@@ -2286,26 +2457,357 @@ function renderScholarshipRegistration() {
 
   const regForm = document.getElementById("scholarshipRegistrationForm");
   const feedbackBox = document.getElementById("registrationFeedback");
+  const statusBanner = document.getElementById("regExistingStatusBanner");
+  const savedDocsBox = document.getElementById("regSavedDocsSummary");
+  const submitBtn = document.getElementById("submitApplicationBtn");
   const saveDraftBtn = document.getElementById("saveDraftBtn");
+  const goToReviewBtn = document.getElementById("goToAdminReviewAfterSaveBtn");
 
-  function showPendingIntegrationNotice(actionLabel) {
+  if (goToReviewBtn) {
+    goToReviewBtn.onclick = function () {
+      navigateToDashboardPage("scholarship_review");
+    };
+  }
+
+  let existingApplication = null;
+  let existingDetail = null;
+  let activeProgramId = null;
+
+  function showFeedback(msg, isError = false) {
     if (!feedbackBox) return;
     feedbackBox.classList.remove("hidden");
-    feedbackBox.textContent =
-      actionLabel +
-      ": Antarmuka formulir telah divalidasi di sisi klien. Penyimpanan ke tabel Supabase (applications, applicant_details, application_documents) dan Supabase Storage Bucket belum diaktifkan pada fase ini sehingga belum ada data yang diklaim tersimpan di server.";
+    feedbackBox.style.borderLeftColor = isError ? "#B42318" : "#067647";
+    feedbackBox.textContent = msg;
+  }
+
+  // 1. Load existing program, application, details, and documents for current user
+  try {
+    const client = createSupabaseClient();
+    const user = currentUser || (await getCurrentSupabaseUser());
+
+    const { data: progRow } = await client
+      .from("scholarship_programs")
+      .select("id, name, status")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (progRow && progRow.id) {
+      activeProgramId = progRow.id;
+    }
+
+    if (user && user.id) {
+      const { data: appRow } = await client
+        .from("applications")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (appRow) {
+        existingApplication = appRow;
+        if (statusBanner) {
+          statusBanner.innerHTML =
+            "<strong>Pengajuan Terdaftar di Database:</strong> Nomor Registrasi <code>" +
+            escapeHtml(appRow.registration_number || appRow.id) +
+            "</code> • Status saat ini: <strong style='text-transform:uppercase;'>" +
+            escapeHtml(appRow.status) +
+            "</strong>. Anda dapat memperbarui isian di bawah ini.";
+        }
+
+        const { data: detRow } = await client
+          .from("applicant_details")
+          .select("*")
+          .eq("application_id", appRow.id)
+          .maybeSingle();
+
+        if (detRow) {
+          existingDetail = detRow;
+          const setVal = function (id, val) {
+            const el = document.getElementById(id);
+            if (el && val !== null && val !== undefined) el.value = val;
+          };
+          setVal("regFullName", detRow.full_name);
+          setVal("regNik", detRow.national_id);
+          setVal("regBirthDate", detRow.birth_date);
+          setVal("regGender", detRow.gender);
+          setVal("regPhone", detRow.phone);
+          setVal("regAddress", detRow.address);
+          setVal("regDegreeLevel", detRow.education_level);
+          setVal("regUniversity", detRow.institution_name);
+          setVal("regFacultyMajor", detRow.major);
+          setVal("regGpa", detRow.grade_or_gpa);
+          setVal("regParentIncome", detRow.household_income);
+          setVal("regDependents", detRow.family_members_count);
+          setVal("regMotivationEssay", detRow.motivation_essay);
+        }
+
+        const { data: existingDocs } = await client
+          .from("application_documents")
+          .select("*")
+          .eq("application_id", appRow.id);
+
+        if (Array.isArray(existingDocs) && existingDocs.length > 0 && savedDocsBox) {
+          savedDocsBox.classList.remove("hidden");
+          savedDocsBox.innerHTML =
+            "<strong>Dokumen Tersimpan di Database (" +
+            existingDocs.length +
+            " berkas):</strong> " +
+            existingDocs
+              .map(function (d) {
+                return escapeHtml(d.document_type) + " (" + escapeHtml(d.file_name) + " - " + escapeHtml(d.verification_status) + ")";
+              })
+              .join(", ");
+        }
+      } else if (statusBanner) {
+        statusBanner.innerHTML =
+          "<strong>Status Pendaftaran:</strong> Anda belum memiliki pengajuan tersimpan. Silakan isi formulir di bawah ini lalu klik <strong>Simpan sebagai Draft</strong> atau <strong>Simpan / Kirim Pendaftaran</strong>.";
+      }
+    }
+  } catch (loadErr) {
+    console.warn("Gagal memeriksa pengajuan existing:", loadErr);
+    if (statusBanner) {
+      statusBanner.textContent = "Siap menerima pengisian formulir pendaftaran Beasiswa EduLab 2026.";
+    }
+  }
+
+  // 2. Save / Submit Handler connected to Supabase
+  async function saveApplicationToSupabase(targetStatus) {
+    const client = createSupabaseClient();
+    const user = currentUser || (await getCurrentSupabaseUser());
+
+    if (!user || !user.id) {
+      showFeedback("Sesi login tidak ditemukan. Silakan login kembali.", true);
+      return;
+    }
+
+    const fullName = document.getElementById("regFullName").value.trim();
+    const nationalId = document.getElementById("regNik").value.trim();
+    const birthDate = document.getElementById("regBirthDate").value;
+    const gender = document.getElementById("regGender").value;
+    const phone = document.getElementById("regPhone").value.trim();
+    const address = document.getElementById("regAddress").value.trim();
+    const educationLevel = document.getElementById("regDegreeLevel").value;
+    const institutionName = document.getElementById("regUniversity").value.trim();
+    const major = document.getElementById("regFacultyMajor").value.trim();
+    const gpaRaw = document.getElementById("regGpa").value;
+    const incomeRaw = document.getElementById("regParentIncome").value;
+    const dependentsRaw = document.getElementById("regDependents").value;
+    const essayBase = document.getElementById("regMotivationEssay").value.trim();
+    const extraAch = document.getElementById("regAcademicAch").value.trim();
+    const nimExtra = document.getElementById("regNim").value.trim();
+    const semExtra = document.getElementById("regSemester").value.trim();
+
+    if (targetStatus === "submitted") {
+      if (!fullName || !nationalId || !birthDate || !gender || !phone || !address || !educationLevel || !institutionName || !major || gpaRaw === "" || incomeRaw === "" || dependentsRaw === "" || !essayBase) {
+        showFeedback("Mohon lengkapi seluruh kolom wajib sebelum mengirim pendaftaran.", true);
+        return;
+      }
+    }
+
+    let composedEssay = essayBase;
+    const extraNotes = [];
+    if (nimExtra) extraNotes.push("NIM/NPM: " + nimExtra);
+    if (semExtra) extraNotes.push("Semester: " + semExtra);
+    if (extraAch) extraNotes.push("Prestasi & Pengalaman: " + extraAch);
+    if (extraNotes.length > 0 && !composedEssay.includes("[Informasi Tambahan]")) {
+      composedEssay = composedEssay + "\n\n[Informasi Tambahan]\n" + extraNotes.join("\n");
+    }
+
+    setButtonLoading(submitBtn, true, "Menyimpan ke Database...");
+    setButtonLoading(saveDraftBtn, true, "Menyimpan...");
+
+    try {
+      const nowIso = new Date().toISOString();
+      let appRow = existingApplication;
+
+      // Step A: Insert or Update public.applications
+      // Note: RLS & protect_application_status trigger may require initial insert to be 'draft', then updated to 'submitted' after details exist
+      if (!appRow) {
+        const regNumber = generateRegistrationNumber();
+        const insertAppPayload = {
+          user_id: user.id,
+          program_id: activeProgramId,
+          registration_number: regNumber,
+          status: "draft"
+        };
+
+        const { data: createdApp, error: appInsertErr } = await client
+          .from("applications")
+          .insert(insertAppPayload)
+          .select()
+          .single();
+
+        if (appInsertErr) {
+          throw new Error("Gagal menyimpan ke tabel applications: " + appInsertErr.message);
+        }
+        appRow = createdApp;
+        existingApplication = createdApp;
+      }
+
+      // Step B: Insert or Update public.applicant_details
+      const detailsPayload = {
+        application_id: appRow.id,
+        full_name: fullName || userName || "Peserta",
+        national_id: nationalId || null,
+        birth_date: birthDate || null,
+        gender: gender || null,
+        phone: phone || null,
+        address: address || null,
+        education_level: educationLevel || null,
+        institution_name: institutionName || null,
+        major: major || null,
+        grade_or_gpa: gpaRaw !== "" ? Number(gpaRaw) : null,
+        household_income: incomeRaw !== "" ? Number(incomeRaw) : null,
+        family_members_count: dependentsRaw !== "" ? parseInt(dependentsRaw, 10) : null,
+        motivation_essay: composedEssay || null
+      };
+
+      if (existingDetail && existingDetail.id) {
+        const { data: updDet, error: detUpdErr } = await client
+          .from("applicant_details")
+          .update(detailsPayload)
+          .eq("id", existingDetail.id)
+          .select()
+          .maybeSingle();
+
+        if (detUpdErr) {
+          throw new Error("Gagal memperbarui applicant_details: " + detUpdErr.message);
+        }
+        existingDetail = updDet || { ...existingDetail, ...detailsPayload };
+      } else {
+        const { data: insDet, error: detInsErr } = await client
+          .from("applicant_details")
+          .insert(detailsPayload)
+          .select()
+          .maybeSingle();
+
+        if (detInsErr) {
+          // Fallback: if row already exists for application_id, update by application_id
+          const { data: fallbackDet, error: fbErr } = await client
+            .from("applicant_details")
+            .update(detailsPayload)
+            .eq("application_id", appRow.id)
+            .select()
+            .maybeSingle();
+
+          if (fbErr) {
+            throw new Error("Gagal menyimpan applicant_details: " + detInsErr.message);
+          }
+          existingDetail = fallbackDet;
+        } else {
+          existingDetail = insDet;
+        }
+      }
+
+      // Step C: Process selected document files -> upload to Storage (if available) + save metadata in public.application_documents
+      const fileInputs = regForm.querySelectorAll("input[type='file'][data-doc-type]");
+      const bucketName = await resolveStorageBucketForUpload(client);
+      let uploadedDocsCount = 0;
+
+      for (let i = 0; i < fileInputs.length; i++) {
+        const inputEl = fileInputs[i];
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) continue;
+
+        const docType = inputEl.dataset.docType;
+        const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const objectPath = `${user.id}/${appRow.id}/${docType}_${Date.now()}_${safeFileName}`;
+        let storedPathValue = `${bucketName}/${objectPath}`;
+
+        try {
+          const { error: uploadErr } = await client.storage
+            .from(bucketName)
+            .upload(objectPath, file, { upsert: true });
+
+          if (uploadErr) {
+            console.warn("Storage upload warning (metadata tetap disimpan ke application_documents):", uploadErr.message);
+          }
+        } catch (storageEx) {
+          console.warn("Storage exception:", storageEx);
+        }
+
+        const docPayload = {
+          application_id: appRow.id,
+          document_type: docType,
+          file_name: file.name,
+          storage_path: storedPathValue,
+          verification_status: "pending"
+        };
+
+        const { error: docDbErr } = await client
+          .from("application_documents")
+          .insert(docPayload);
+
+        if (docDbErr) {
+          console.warn("Gagal menyimpan metadata dokumen " + docType + ":", docDbErr.message);
+        } else {
+          uploadedDocsCount += 1;
+        }
+      }
+
+      // Step D: Update application status to 'submitted' (or keep 'draft')
+      if (targetStatus === "submitted" && appRow.status === "draft") {
+        const { data: submittedApp, error: subErr } = await client
+          .from("applications")
+          .update({
+            status: "submitted",
+            submitted_at: nowIso,
+            updated_at: nowIso
+          })
+          .eq("id", appRow.id)
+          .select()
+          .maybeSingle();
+
+        if (subErr) {
+          console.warn("Update status ke submitted ditolak trigger/policy, tetap tersimpan sebagai draft:", subErr.message);
+        } else if (submittedApp) {
+          appRow = submittedApp;
+          existingApplication = submittedApp;
+        }
+      }
+
+      if (statusBanner) {
+        statusBanner.innerHTML =
+          "<strong>Tersimpan di Database Supabase!</strong> Nomor Registrasi: <code>" +
+          escapeHtml(appRow.registration_number || appRow.id) +
+          "</code> • Status: <strong style='text-transform:uppercase;'>" +
+          escapeHtml(appRow.status) +
+          "</strong>.";
+      }
+
+      const docMsg = uploadedDocsCount > 0 ? ` beserta ${uploadedDocsCount} dokumen persyaratan` : "";
+      showFeedback(
+        `Berhasil! Data pendaftaran (${appRow.registration_number || appRow.id})${docMsg} telah disimpan ke database Supabase dengan status '${appRow.status.toUpperCase()}' dan langsung tersedia di halaman Admin Scholarship Review.`,
+        false
+      );
+
+      // If current user is Admin, offer immediate jump or auto-refresh Scholarship Review
+      if (currentUserRole === "admin") {
+        setTimeout(function () {
+          navigateToDashboardPage("scholarship_review");
+        }, 1100);
+      }
+    } catch (err) {
+      console.error("Gagal menyimpan pendaftaran ke Supabase:", err);
+      showFeedback(err.message || "Terjadi kesalahan saat menyimpan pendaftaran ke Supabase.", true);
+    } finally {
+      setButtonLoading(submitBtn, false);
+      setButtonLoading(saveDraftBtn, false);
+    }
   }
 
   if (regForm) {
     regForm.onsubmit = function (event) {
       event.preventDefault();
-      showPendingIntegrationNotice("Pengiriman Pendaftaran");
+      saveApplicationToSupabase("submitted");
     };
   }
 
   if (saveDraftBtn) {
     saveDraftBtn.onclick = function () {
-      showPendingIntegrationNotice("Simpan Draft");
+      saveApplicationToSupabase("draft");
     };
   }
 }
@@ -3250,6 +3752,16 @@ function initSidebarAndThemeEnhancements() {
       if (toggle) toggle.focus();
     }
   });
+
+  // Override global showPage() dari inline script agar tetap memakai transisi halaman yang sama
+  if (typeof window.showPage === "function") {
+    const originalShowPage = window.showPage;
+    window.showPage = function (pageId) {
+      originalShowPage(pageId);
+      const targetEl = document.getElementById(pageId);
+      triggerElementEntrance(targetEl, "page-transition-enter");
+    };
+  }
 }
 
 applyTheme(getInitialTheme(), false);

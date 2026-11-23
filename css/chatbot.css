@@ -55,6 +55,10 @@ html[data-theme="dark"] .edulab-chat-toggle {
   box-shadow: 0 14px 32px rgba(10, 18, 36, 0.32);
 }
 
+.edulab-chat-toggle:active {
+  transform: scale(0.97);
+}
+
 html[data-theme="dark"] .edulab-chat-toggle:hover {
   background: #6453A3;
 }
@@ -85,7 +89,20 @@ html[data-theme="dark"] .edulab-chat-toggle:hover {
   border-radius: 16px;
   background: var(--chat-surface);
   box-shadow: 0 20px 55px rgba(5, 10, 22, 0.28);
+  transform-origin: bottom right;
+  animation: edulabChatPanelIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
   transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+@keyframes edulabChatPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
 .edulab-chat-panel[hidden] {
@@ -248,6 +265,18 @@ html[data-theme="dark"] .edulab-chat-toggle:hover {
   flex-direction: column;
   max-width: 86%;
   gap: 4px;
+  animation: edulabChatMsgIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes edulabChatMsgIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .edulab-chat-message.user {
@@ -454,5 +483,16 @@ html[data-theme="dark"] .edulab-chat-form button:hover:not(:disabled) {
     height: min(72dvh, 600px);
     min-height: 350px;
     border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edulab-chat-toggle,
+  .edulab-chat-panel,
+  .edulab-chat-message,
+  .edulab-chat-suggestions button,
+  .edulab-chat-form {
+    transition: none !important;
+    animation: none !important;
   }
 }

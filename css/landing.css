@@ -131,7 +131,17 @@ html[data-theme="dark"] #landingPage {
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease;
+}
+
+.wl-actions button:active,
+.wl-btn-ghost:active {
+  transform: scale(0.98) !important;
 }
 
 /* Primary button: Academic Blue (or Soft Violet in Dark Mode) */
@@ -296,13 +306,36 @@ html[data-theme="dark"] .wl-btn-primary:hover {
   text-decoration: none;
   background: var(--bg-offwhite);
   border: 1px solid var(--border-gray);
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease;
 }
 
 .sch-anchor-bar a:hover {
   color: #FFFFFF;
   background: var(--edulab-blue, #263B61);
   border-color: var(--edulab-blue, #263B61);
+  transform: translateY(-1px);
+}
+
+.sch-anchor-bar a:active {
+  transform: scale(0.97);
+}
+
+.sch-anchor-bar a.is-active {
+  color: #FFFFFF;
+  font-weight: 600;
+  background: var(--edulab-blue, #263B61);
+  border-color: var(--edulab-blue, #263B61);
+  box-shadow: 0 2px 8px rgba(16, 28, 53, 0.16);
+}
+
+html[data-theme="dark"] .sch-anchor-bar a.is-active {
+  background: var(--accent-violet, #7564B5);
+  border-color: var(--accent-violet, #7564B5);
 }
 
 .wl-section {
@@ -363,11 +396,16 @@ html[data-theme="dark"] .wl-eyebrow {
   border-radius: 12px;
   padding: 24px;
   box-shadow: var(--glass-shadow);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.22s ease;
+  transition:
+    border-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease;
 }
 
 .wl-glass-card:hover {
   border-color: var(--border-strong);
+  transform: translateY(-2px);
 }
 
 .wl-card-top {
@@ -708,12 +746,14 @@ html[data-theme="dark"] .wl-check-list li::before {
   font-size: 17px;
   font-weight: 600;
   flex-shrink: 0;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, color 180ms ease;
 }
 
 .wl-faq-item[open] summary::after {
   content: "−";
   background: var(--edulab-blue, #263B61);
   color: #FFFFFF;
+  transform: rotate(180deg);
 }
 
 .wl-faq-item p {
@@ -722,6 +762,18 @@ html[data-theme="dark"] .wl-check-list li::before {
   padding-top: 12px;
   border-top: 1px solid var(--border-gray);
   color: var(--text-secondary);
+  animation: edulabFaqBodyIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes edulabFaqBodyIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 /* =========================================
@@ -983,7 +1035,13 @@ html[data-theme="dark"] .wl-check-list li::before {
 
   .wl-actions button,
   .wl-btn-ghost,
-  .wl-glass-card {
-    transition: none;
+  .wl-glass-card,
+  .sch-anchor-bar a,
+  .wl-faq-item summary::after {
+    transition: none !important;
+  }
+
+  .wl-faq-item p {
+    animation: none !important;
   }
 }

@@ -68,12 +68,17 @@ html[data-theme="light"] {
   --glass-blur: 12px;
   --glass-shadow: 0 4px 16px rgba(16, 28, 53, 0.06);
 
-  /* Typography & Radii */
+  /* Typography, Radii & Motion Easing */
   --font-heading: "Rubik", "Inter", "Segoe UI", Arial, sans-serif;
   --font-body: "Anek Latin", "Inter", "Segoe UI", Arial, sans-serif;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --motion-page: 300ms;
 }
 
 /* =========================================
@@ -465,7 +470,7 @@ body.nav-open .sidebar-backdrop {
   background: var(--edulab-navy);
   box-shadow: 0 4px 12px rgba(16, 28, 53, 0.22);
   cursor: pointer;
-  transition: background-color 0.18s ease;
+  transition: background-color var(--motion-fast) ease, transform var(--motion-fast) var(--ease-out-smooth);
 }
 
 html[data-theme="dark"] .mobile-nav-toggle {
@@ -475,6 +480,11 @@ html[data-theme="dark"] .mobile-nav-toggle {
 
 .mobile-nav-toggle:hover {
   background: var(--edulab-blue);
+  transform: translateY(-1px);
+}
+
+.mobile-nav-toggle:active {
+  transform: scale(0.95);
 }
 
 .mobile-nav-toggle span {
@@ -484,6 +494,24 @@ html[data-theme="dark"] .mobile-nav-toggle {
   margin: 0 auto;
   border-radius: 999px;
   background: #FFFFFF;
+  transform-origin: center;
+  transition: transform var(--motion-base) var(--ease-out-smooth), opacity var(--motion-fast) ease;
+}
+
+body.nav-open .mobile-nav-toggle span:nth-child(1),
+.mobile-nav-toggle[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+body.nav-open .mobile-nav-toggle span:nth-child(2),
+.mobile-nav-toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.4);
+}
+
+body.nav-open .mobile-nav-toggle span:nth-child(3),
+.mobile-nav-toggle[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 /* Sidebar Drawer (z-index 1001 > backdrop 1000, stays sharp) */
@@ -503,13 +531,14 @@ html[data-theme="dark"] .mobile-nav-toggle {
   flex-direction: column;
   justify-content: space-between;
   overflow-y: auto;
-  transform: translateX(-105%);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+  transform: translate3d(-105%, 0, 0);
+  will-change: transform;
+  transition: transform 0.28s var(--ease-out-smooth), background-color 0.22s ease;
   box-shadow: 14px 0 36px rgba(10, 18, 36, 0.28);
 }
 
 .dashboard-page .sidebar.is-open {
-  transform: translateX(0);
+  transform: translate3d(0, 0, 0);
 }
 
 .brand {
@@ -571,9 +600,11 @@ html[data-theme="dark"] .mobile-nav-toggle {
 }
 
 .menu-item {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   border: 1px solid transparent;
-  padding: 11px 14px;
+  padding: 11px 14px 11px 16px;
   border-radius: var(--radius-sm);
   background: transparent;
   color: rgba(233, 234, 244, 0.78);
@@ -582,12 +613,35 @@ html[data-theme="dark"] .mobile-nav-toggle {
   font-family: var(--font-heading);
   font-size: 13.5px;
   font-weight: 500;
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition:
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease,
+    transform var(--motion-fast) var(--ease-out-smooth);
+}
+
+.menu-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent-cyan);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform var(--motion-base) var(--ease-spring);
 }
 
 .menu-item:hover {
   color: #FFFFFF;
   background: rgba(255, 255, 255, 0.07);
+  transform: translateX(2px);
+}
+
+.menu-item:active {
+  transform: scale(0.985);
 }
 
 .menu-item.active {
@@ -595,7 +649,11 @@ html[data-theme="dark"] .mobile-nav-toggle {
   font-weight: 600;
   background: var(--sidebar-active-bg);
   border-color: rgba(117, 100, 181, 0.45);
-  box-shadow: inset 3px 0 0 var(--accent-cyan);
+  transform: translateX(0);
+}
+
+.menu-item.active::before {
+  transform: scaleY(1);
 }
 
 /* =========================================
@@ -981,6 +1039,8 @@ html[data-theme="dark"] .page-title p {
   border-radius: var(--radius-sm);
   background: var(--surface-white);
   box-shadow: var(--glass-shadow);
+  transform-origin: top center;
+  animation: edulabDropdownIn var(--motion-fast) var(--ease-out-smooth);
 }
 
 .export-menu button {
@@ -996,11 +1056,13 @@ html[data-theme="dark"] .page-title p {
   text-align: left;
   padding: 0 10px;
   cursor: pointer;
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, transform var(--motion-fast) ease;
 }
 
 .export-menu button:hover {
   background: var(--accent-lavender);
   color: var(--link-accent);
+  transform: translateX(2px);
 }
 
 .friction-card {
@@ -1192,6 +1254,7 @@ canvas {
   color: var(--text-muted);
   box-shadow: var(--glass-shadow);
   text-align: center;
+  animation: edulabPageIn var(--motion-page) var(--ease-out-smooth);
 }
 
 .loading-state h2,
@@ -1199,6 +1262,77 @@ canvas {
   font-size: 20px;
   margin-bottom: 6px;
   color: var(--text-heading);
+}
+
+.loading-state h2 {
+  animation: edulabPulseOpacity 1.6s ease-in-out infinite;
+}
+
+/* =========================================
+   MOTION SYSTEM: PAGE TRANSITIONS & REVEAL
+========================================= */
+
+@keyframes edulabPageIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes edulabDropdownIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes edulabPulseOpacity {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+
+/* Top-level SPA section entrance (#landingPage, #registerPage, #loginPage, #dashboardPage) */
+.page-transition-enter {
+  animation: edulabPageIn var(--motion-page) var(--ease-out-smooth) both;
+}
+
+/* Dashboard view switch (#app content transition) */
+#app.view-transition-enter {
+  animation: edulabPageIn 280ms var(--ease-out-smooth) both;
+}
+
+/* Scroll-triggered Viewport Reveal (IntersectionObserver) */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 420ms var(--ease-out-smooth),
+    transform 420ms var(--ease-out-smooth);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Button tactile click micro-interaction */
+.auth-button:active:not(:disabled),
+.theme-option-btn:active,
+.sidebar-bottom > #logoutButton:active {
+  transform: scale(0.98);
 }
 
 /* =========================================
@@ -1263,13 +1397,32 @@ canvas {
 @media (prefers-reduced-motion: reduce) {
   .auth-button,
   .menu-item,
+  .menu-item::before,
   .summary-card,
   .card,
   .channel-card,
   .data-table tbody tr,
   .bar-fill,
   .sidebar-backdrop,
-  .sidebar {
-    transition: none;
+  .sidebar,
+  .mobile-nav-toggle,
+  .mobile-nav-toggle span,
+  .reveal-on-scroll {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .page-transition-enter,
+  #app.view-transition-enter,
+  .loading-state,
+  .empty-state,
+  .loading-state h2,
+  .export-menu {
+    animation: none !important;
+  }
+
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
