@@ -16,8 +16,8 @@
   window.__eduLabAnalyticsLoaded = true;
 
   var CONFIG = {
-    supabaseUrl: "https://huunpjwzlmtvasodpqhm.supabase.co",
-    publishableKey: "sb_publishable_LLF4pz98f34Nu6VbyF87iw_1uAK2cHY",
+    supabaseUrl: "https://frybivulkprzhtgccehj.supabase.co",
+    publishableKey: "sb_publishable_gScSFQOzA5SSxTL5vsX6Ew_dxAeliKg",
     table: "analytics_events",
     visitorKey: "edulab_visitor_id",
     sessionKey: "edulab_session_id",

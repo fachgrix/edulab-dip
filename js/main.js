@@ -15,8 +15,8 @@ let analyticsDataFetchPromise = null;
 const ANALYTICS_PAGES = ["overview", "channel", "funnel", "table"];
 const ADMIN_ONLY_PAGES = ["overview", "channel", "funnel", "table", "scholarship_review"];
 
-const SUPABASE_URL = "https://huunpjwzlmtvasodpqhm.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_LLF4pz98f34Nu6VbyF87iw_1uAK2cHY";
+const SUPABASE_URL = "https://frybivulkprzhtgccehj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_gScSFQOzA5SSxTL5vsX6Ew_dxAeliKg";
 
 const CHANNEL_TRAFFIC_KEYS = {
   "Google Ads": "google_ads",
